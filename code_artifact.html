@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인선미 | AX컨설팅 · 배재대학교 겸임교수</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Inter Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-600 selection:text-white">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="sticky top-0 z-50 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-all">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- 브랜드 로고 -->
+      <a href="index.html" class="flex items-center gap-2.5 group active:scale-95 transition-transform">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm tracking-tight group-hover:bg-brand-600 transition-colors">
+          AX
+        </div>
+        <div class="flex flex-col">
+          <span class="font-bold text-base tracking-tight text-slate-900 leading-none">인선미</span>
+          <span class="text-[11px] font-medium text-slate-500 mt-0.5">IN SEONMI</span>
+        </div>
+      </a>
+
+      <!-- 데스크톱 섹션 링크 -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#archive" class="hover:text-brand-600 transition-colors py-1">산출물 아카이브</a>
+        <a href="#about" class="hover:text-brand-600 transition-colors py-1">소개 및 소속</a>
+        <a href="#work" class="hover:text-brand-600 transition-colors py-1">담당 업무</a>
+        <a href="#career" class="hover:text-brand-600 transition-colors py-1">주요 경력</a>
+      </nav>
+
+      <!-- 상단 퀵 액션 버튼 (1, 2, 3 바로가기) -->
+      <div class="flex items-center gap-1.5">
+        <a href="1.html" title="기획문서md" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-slate-700 font-bold text-xs flex items-center justify-center transition-all duration-150 active:scale-90 shadow-xs">
+          1
+        </a>
+        <a href="2.html" title="바이브코딩결과물" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-slate-700 font-bold text-xs flex items-center justify-center transition-all duration-150 active:scale-90 shadow-xs">
+          2
+        </a>
+        <a href="3.html" title="최종프로젝트" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-brand-600 hover:text-white text-slate-700 font-bold text-xs flex items-center justify-center transition-all duration-150 active:scale-90 shadow-xs">
+          3
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-16 sm:space-y-24">
+
+    <!-- 1. 히어로 섹션 (Hero) -->
+    <section class="relative bg-white rounded-3xl p-6 sm:p-12 border border-slate-200/80 shadow-xs overflow-hidden">
+      <!-- 배경 장식 그라데이션 -->
+      <div class="absolute -top-24 -right-24 w-72 h-72 bg-brand-50 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-slate-100 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="space-y-5 max-w-2xl">
+          <!-- 태그 배지 -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-600 animate-pulse"></span>
+              AX컨설팅
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/70">
+              배재대학교 겸임교수
+            </span>
+            <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white tracking-wider">
+              INTP
+            </span>
+          </div>
+
+          <!-- 메인 타이틀 -->
+          <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-slate-900 leading-[1.22]">
+            데이터와 논리로 비즈니스의<br class="hidden sm:inline" />
+            <span class="text-brand-600">AI 전환(AX)</span>을 구조화합니다.
+          </h1>
+
+          <!-- 서브 설명 -->
+          <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+            안녕하세요, <strong class="font-semibold text-slate-900">인선미</strong>입니다. 
+            현장의 복잡한 문제를 본질부터 재정의하는 INTP적 분석력을 바탕으로, 
+            기업의 실질적인 AI 도입 컨설팅과 미래 인재 양성을 연결하고 있습니다.
+          </p>
+
+          <!-- 인터랙티브 버튼 그룹 -->
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <a href="#archive" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-brand-600 text-white text-sm font-semibold transition-all duration-150 active:scale-95 shadow-sm">
+              <span>프로젝트 산출물 보기</span>
+              <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+            </a>
+            <button type="button" onclick="copyContactEmail()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold transition-all duration-150 active:scale-95">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-500"></i>
+              <span>이메일 주소 복사</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 우측 프로필 요약 카드 -->
+        <div class="lg:w-72 shrink-0 bg-slate-50/90 rounded-2xl p-5 border border-slate-200/80 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 to-brand-700 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+              인
+            </div>
+            <div>
+              <h2 class="font-bold text-slate-900 text-lg leading-tight">인선미</h2>
+              <p class="text-xs font-medium text-slate-500 mt-0.5">AX Consultant & Adjunct Prof.</p>
+            </div>
+          </div>
+          <div class="h-px bg-slate-200/80"></div>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+            <li class="flex items-center justify-between">
+              <span class="text-slate-400">소속</span>
+              <span class="font-semibold text-slate-800">AX컨설팅 / 배재대학교</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span class="text-slate-400">직책</span>
+              <span class="font-semibold text-slate-800">컨설턴트 · 겸임교수</span>
+            </li>
+            <li class="flex items-center justify-between">
+              <span class="text-slate-400">성향</span>
+              <span class="font-semibold text-brand-600">INTP (논리적 사색가)</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 핵심 산출물 연결 섹션 (1, 2, 3 버튼) -->
+    <section id="archive" class="scroll-mt-24 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase text-brand-600">Project Deliverables</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">핵심 아카이브 바로가기</h2>
+        </div>
+        <p class="text-sm text-slate-500">각 번호 버튼을 클릭하면 해당 산출물 페이지로 즉시 이동합니다.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- 버튼 1 -> 1.html (기획문서md) -->
+        <a href="1.html" class="group relative flex flex-col justify-between bg-white hover:bg-brand-50/40 rounded-2xl p-6 border border-slate-200 hover:border-brand-500 transition-all duration-150 active:scale-[0.98] shadow-xs hover:shadow-md">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-11 h-11 rounded-xl bg-slate-900 group-hover:bg-brand-600 text-white font-bold text-lg flex items-center justify-center transition-colors shadow-xs">
+                1
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-400 group-hover:text-brand-600 transition-colors">
+                1.html
+                <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+              </span>
+            </div>
+            <div>
+              <div class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold mb-1.5">
+                Markdown Documentation
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-700 transition-colors">
+                기획문서 (md)
+              </h3>
+              <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                문제 정의부터 기능 명세, AX 워크플로우 구조까지 체계적으로 정리한 핵심 기획 아키텍처 문서입니다.
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-brand-600">
+            <span>문서 열람하기</span>
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+          </div>
+        </a>
+
+        <!-- 버튼 2 -> 2.html (바이브코딩결과물) -->
+        <a href="2.html" class="group relative flex flex-col justify-between bg-white hover:bg-brand-50/40 rounded-2xl p-6 border border-slate-200 hover:border-brand-500 transition-all duration-150 active:scale-[0.98] shadow-xs hover:shadow-md">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-11 h-11 rounded-xl bg-slate-900 group-hover:bg-brand-600 text-white font-bold text-lg flex items-center justify-center transition-colors shadow-xs">
+                2
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-400 group-hover:text-brand-600 transition-colors">
+                2.html
+                <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+              </span>
+            </div>
+            <div>
+              <div class="inline-block px-2 py-0.5 rounded-md bg-indigo-50 text-brand-700 text-[11px] font-semibold mb-1.5">
+                AI Prototyping & UI
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-700 transition-colors">
+                바이브코딩 결과물
+              </h3>
+              <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                AI와의 정교한 프롬프트 엔지니어링을 통해 아이디어를 즉각적인 인터랙티브 웹 도구로 구현한 프로토타입입니다.
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-brand-600">
+            <span>결과물 실행하기</span>
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+        </a>
+
+        <!-- 버튼 3 -> 3.html (최종프로젝트) -->
+        <a href="3.html" class="group relative flex flex-col justify-between bg-white hover:bg-brand-50/40 rounded-2xl p-6 border border-slate-200 hover:border-brand-500 transition-all duration-150 active:scale-[0.98] shadow-xs hover:shadow-md">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-11 h-11 rounded-xl bg-slate-900 group-hover:bg-brand-600 text-white font-bold text-lg flex items-center justify-center transition-colors shadow-xs">
+                3
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-400 group-hover:text-brand-600 transition-colors">
+                3.html
+                <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+              </span>
+            </div>
+            <div>
+              <div class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold mb-1.5">
+                Capstone Solution
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-700 transition-colors">
+                최종 프로젝트
+              </h3>
+              <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+                기획과 기술 검증을 통합하여 실제 업무 환경에 적용 가능하도록 완성한 엔드투엔드 AX 프로젝트입니다.
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600 group-hover:text-brand-600">
+            <span>최종 결과 확인하기</span>
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. 자기소개 및 소속 (Bento Grid) -->
+    <section id="about" class="scroll-mt-24 space-y-5">
+      <div>
+        <span class="text-xs font-bold tracking-wider uppercase text-brand-600">Identity & Affiliation</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">자기소개 및 소속</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- 자기소개 카드 -->
+        <div class="md:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+              <i data-lucide="user-check" class="w-4 h-4 text-brand-600"></i>
+              <span>About Me · 일하는 방식</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 leading-snug">
+              "복잡한 현상을 단순한 원리로 꿰뚫고, 실행 가능한 시스템으로 만듭니다."
+            </h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              빠르게 변화하는 AI 기술 환경 속에서 기업과 개인이 겪는 시행착오를 줄이는 데 집중합니다. 
+              단순한 툴 사용법을 넘어, 업무 프로세스 자체를 AI 친화적으로 재설계하는 <strong>AX(AI Transformation) 전략</strong>을 제시합니다.
+            </p>
+          </div>
+
+          <!-- INTP 키워드 칩 -->
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/60">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-xs font-bold text-slate-700">INTP 기반 핵심 역량</span>
+              <span class="text-[11px] font-medium text-slate-400">Analytical & Innovative</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">#본질적_문제정의</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">#구조적_시스템설계</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">#빠른_가설검증</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-700">#지식_체계화</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 소속 카드 2개 -->
+        <div class="md:col-span-5 flex flex-col gap-5">
+          <!-- AX컨설팅 -->
+          <div class="flex-1 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+              </span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">현직 · 컨설팅</span>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">AX컨설팅</h3>
+              <p class="text-xs font-medium text-slate-500 mt-0.5">AI 전환 전략 및 프로세스 혁신 컨설턴트</p>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              조직 맞춤형 AI 도입 로드맵 수립, 생성형 AI 기반 업무 자동화 설계 및 실무 적용 자문을 수행합니다.
+            </p>
+          </div>
+
+          <!-- 배재대학교 -->
+          <div class="flex-1 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">현직 · 고등교육</span>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">배재대학교</h3>
+              <p class="text-xs font-medium text-slate-500 mt-0.5">겸임교수 (Adjunct Professor)</p>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              산업 현장의 살아있는 AX 사례와 디지털 리터러시, 실전 문제 해결 중심의 강의를 통해 차세대 인재를 양성합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 담당 업무 (인터랙티브 탭 필터) -->
+    <section id="work" class="scroll-mt-24 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold tracking-wider uppercase text-brand-600">Core Responsibilities</span>
+          <h2 class="text-2xl font-bold text-slate-900 mt-1">주요 담당 업무</h2>
+        </div>
+
+        <!-- 즉각 반응하는 필터 탭 버튼 -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/70 self-start sm:self-auto" role="tablist">
+          <button type="button" onclick="filterWork('all', this)" class="work-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition-all active:scale-95">
+            전체 영역
+          </button>
+          <button type="button" onclick="filterWork('consulting', this)" class="work-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all active:scale-95">
+            AX 컨설팅
+          </button>
+          <button type="button" onclick="filterWork('education', this)" class="work-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all active:scale-95">
+            대학 강의·교육
+          </button>
+        </div>
+      </div>
+
+      <div id="work-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- 업무 카드 1 -->
+        <div data-category="consulting" class="work-card bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4 transition-all">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">기업 AX 진단 및 로드맵 수립</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            기존 레거시 업무 흐름을 분석하여 AI 도입 우선순위를 도출하고, ROI 중심의 단계별 전환 전략을 기획합니다.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1.5">
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">업무 프로세스 재설계</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">AX 전략 기획</span>
+          </div>
+        </div>
+
+        <!-- 업무 카드 2 -->
+        <div data-category="consulting" class="work-card bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4 transition-all">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="workflow" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">AI 에이전트 및 바이브코딩 구현</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            실무자가 즉시 활용할 수 있는 맞춤형 프롬프트 파이프라인과 인터랙티브 웹 도구 프로토타입을 신속히 구축합니다.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1.5">
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">바이브코딩</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">워크플로우 자동화</span>
+          </div>
+        </div>
+
+        <!-- 업무 카드 3 -->
+        <div data-category="education" class="work-card bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4 transition-all">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">실무 밀착형 AI·디지털 융합 강의</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            배재대학교 강단 및 기업 특강을 통해 이론에 그치지 않는 프로젝트 기반 학습(PBL)과 AI 활용 역량을 교육합니다.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-1.5">
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">대학 전공/교양 강의</span>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">커리큘럼 설계</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 주요 경력 (Timeline) -->
+    <section id="career" class="scroll-mt-24 space-y-5">
+      <div>
+        <span class="text-xs font-bold tracking-wider uppercase text-brand-600">Career & Milestones</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1">주요 경력</h2>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs">
+        <div class="relative border-l-2 border-slate-200 ml-3 space-y-8">
+          <!-- 경력 1 -->
+          <div class="relative pl-7">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-brand-600 ring-4 ring-brand-50"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">AX컨설팅 · 수석 컨설턴트</h3>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-brand-50 text-brand-700 w-fit">
+                현재
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              기업 및 기관 대상 AI 전환(AX) 전략 수립, 생성형 AI 기반 업무 혁신 프로젝트 리딩 및 실무자 역량 강화 워크숍 총괄
+            </p>
+          </div>
+
+          <!-- 경력 2 -->
+          <div class="relative pl-7">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-800 ring-4 ring-slate-100"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">배재대학교 · 겸임교수</h3>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 w-fit">
+                현재
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              디지털 비즈니스 및 AI 활용 실무 교과목 강의, 산학 연계 캡스톤 프로젝트 지도 및 학생 진로 멘토링 수행
+            </p>
+          </div>
+
+          <!-- 경력 3 -->
+          <div class="relative pl-7">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-300 ring-4 ring-slate-50"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">디지털 전략 기획 및 비즈니스 프로세스 혁신 프로젝트</h3>
+              <span class="text-xs font-medium text-slate-400">주요 이력</span>
+            </div>
+            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+              다수의 공공·민간 조직 서비스 기획, 데이터 기반 의사결정 체계 구축 및 실무형 AI 웹 프로토타이핑 자문 수행
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-slate-200 bg-white mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <p class="text-sm font-bold text-slate-900">인선미 · AX컨설팅 / 배재대학교 겸임교수</p>
+        <p class="text-xs text-slate-500 mt-1">© 2026 In Seonmi. All rights reserved.</p>
+      </div>
+
+      <!-- 하단 1, 2, 3 빠른 이동 링크 -->
+      <div class="flex items-center gap-2">
+        <a href="1.html" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-xs font-semibold text-slate-700 transition-colors active:scale-95">
+          1. 기획문서md
+        </a>
+        <a href="2.html" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-xs font-semibold text-slate-700 transition-colors active:scale-95">
+          2. 바이브코딩
+        </a>
+        <a href="3.html" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-xs font-semibold text-slate-700 transition-colors active:scale-95">
+          3. 최종프로젝트
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 토스트 알림 메시지 (alert 대신 사용) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div class="bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-message">이메일 주소가 클립보드에 복사되었습니다.</span>
+    </div>
+  </div>
+
+  <!-- 인터랙션 스크립트 -->
+  <script>
+    // Lucide 아이콘 초기화
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+
+    // 담당 업무 필터링 기능 (즉각 반응)
+    function filterWork(category, clickedBtn) {
+      // 탭 스타일 업데이트
+      const tabs = document.querySelectorAll('.work-tab');
+      tabs.forEach(tab => {
+        tab.classList.remove('bg-white', 'text-slate-900', 'shadow-xs', 'active');
+        tab.classList.add('text-slate-600');
+      });
+      clickedBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs', 'active');
+      clickedBtn.classList.remove('text-slate-600');
+
+      // 카드 필터링
+      const cards = document.querySelectorAll('.work-card');
+      cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // 이메일 복사 및 토스트 메시지 표시 (iframe 환경 호환 execCommand 사용)
+    function copyContactEmail() {
+      const email = 'seonmi.ax@example.com';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('이메일 주소(seonmi.ax@example.com)가 복사되었습니다.');
+      } catch (err) {
+        showToast('복사에 실패했습니다. 직접 선택해 주세요.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.textContent = msg;
+      
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
