@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="ko" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>실시간 데이터 현황 대시보드</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- D3.js v7 for Interactive Responsive Charts -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom scrollbar for table */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+    /* Row update highlight animation */
+    @keyframes rowPulse {
+      0% { background-color: rgba(99, 102, 241, 0.22); }
+      100% { background-color: transparent; }
+    }
+    .row-updated {
+      animation: rowPulse 2.5s ease-out forwards;
+    }
+    /* D3 Tooltip styling */
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Top Navigation & Live Status Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Title & Live Badge -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/30 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                  실시간 운영 현황 대시보드
+                </h1>
+                <span id="live-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800">
+                  <span id="live-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span id="live-status-text">LIVE</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2">
+                <span>Google Sheets 실시간 연동</span>
+                <span>•</span>
+                <span id="last-updated-text" class="tabular-nums">최근 갱신: 연결 중...</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Theme Toggle -->
+          <button id="theme-toggle-mobile" type="button" aria-label="테마 전환" class="md:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+        </div>
+
+        <!-- Auto-Refresh Controls & Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <!-- 30s Countdown Pill -->
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
+            <div class="relative w-5 h-5 flex items-center justify-center">
+              <svg class="w-5 h-5 -rotate-90" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" fill="none" class="text-slate-300 dark:text-slate-600" />
+                <circle id="countdown-ring" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5" fill="none" stroke-dasharray="56.55" stroke-dashoffset="0" stroke-linecap="round" class="text-indigo-600 dark:text-indigo-400 transition-all duration-300" />
+              </svg>
+            </div>
+            <span class="text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+              <span id="countdown-seconds" class="font-bold text-indigo-600 dark:text-indigo-400">30</span>초 후 갱신
+            </span>
+            <button id="toggle-autorefresh-btn" type="button" title="자동 갱신 일시정지/재개" class="ml-1 p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+              <!-- Pause Icon -->
+              <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+              <!-- Play Icon -->
+              <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+            </button>
+          </div>
+
+          <!-- Manual Refresh Button -->
+          <button id="manual-refresh-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white shadow-sm transition cursor-pointer">
+            <svg id="refresh-spinner" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>지금 갱신</span>
+          </button>
+
+          <!-- Export Filtered CSV -->
+          <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span class="hidden sm:inline">CSV 내보내기</span>
+          </button>
+
+          <!-- Desktop Theme Toggle -->
+          <button id="theme-toggle-desktop" type="button" aria-label="테마 전환" class="hidden md:inline-flex p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+            <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Subtle Top Progress Bar for 30s Timer -->
+    <div class="w-full h-0.5 bg-slate-100 dark:bg-slate-800 overflow-hidden">
+      <div id="top-progress-bar" class="h-full bg-indigo-600 dark:bg-indigo-400 transition-all duration-300" style="width: 100%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Error / Connection Notice Banner (Hidden unless needed) -->
+    <div id="error-banner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div>
+          <h3 id="error-title" class="text-sm font-semibold text-amber-900 dark:text-amber-200">데이터 연결 확인</h3>
+          <p id="error-message" class="text-xs text-amber-700 dark:text-amber-300 mt-0.5">스프레드시트 데이터를 불러오는 중 문제가 발생했습니다.</p>
+        </div>
+      </div>
+      <button id="retry-fetch-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shrink-0 self-start sm:self-center cursor-pointer">
+        다시 시도
+      </button>
+    </div>
+
+    <!-- Loading Skeleton State -->
+    <div id="loading-skeleton" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="h-28 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse p-5"></div>
+        <div class="h-28 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse p-5"></div>
+        <div class="h-28 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse p-5"></div>
+        <div class="h-28 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse p-5"></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 h-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse"></div>
+        <div class="h-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- Dashboard Active Content (Shown once CSV loads) -->
+    <div id="dashboard-content" class="hidden space-y-6">
+
+      <!-- Dynamic KPI Summary Cards -->
+      <section aria-label="핵심 지표 요약">
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated dynamically based on CSV schema -->
+        </div>
+      </section>
+
+      <!-- Interactive Filter & Search Control Bar -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Global Search Input -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="search-input" type="text" placeholder="키워드 검색 (모든 열 통합 검색)..." class="w-full pl-10 pr-9 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition" />
+            <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Dynamic Category Filters & Reset -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="dynamic-filters" class="flex flex-wrap items-center gap-2">
+              <!-- Category dropdown filters injected dynamically -->
+            </div>
+            <button id="reset-filters-btn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition cursor-pointer">
+              필터 초기화
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Category Pills (if a primary category column exists) -->
+        <div id="category-pills-container" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
+          <!-- Quick filter pills injected here -->
+        </div>
+      </section>
+
+      <!-- Interactive Visualizations Section -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Primary Chart: Bar / Line Distribution -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 id="main-chart-title" class="text-base font-bold text-slate-900 dark:text-white">항목별 데이터 추이 및 분포</h2>
+              <p id="main-chart-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">기준 축과 지표를 선택하여 실시간 비교</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="chart-dimension-select" aria-label="기준 항목 선택" class="text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+              <select id="chart-metric-select" aria-label="수치 지표 선택" class="text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+              <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+                <button id="chart-type-bar" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs transition cursor-pointer">막대</button>
+                <button id="chart-type-line" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">추세선</button>
+              </div>
+            </div>
+          </div>
+          <div id="main-chart-container" class="w-full h-72 relative select-none"></div>
+        </div>
+
+        <!-- Secondary Chart: Breakdown Donut Chart -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 id="donut-chart-title" class="text-base font-bold text-slate-900 dark:text-white">구성 비율 분석</h2>
+              <p id="donut-chart-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">카테고리별 점유율</p>
+            </div>
+            <select id="donut-dimension-select" aria-label="비율 기준 선택" class="text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"></select>
+          </div>
+          <div id="donut-chart-container" class="w-full h-52 relative flex items-center justify-center select-none"></div>
+          <div id="donut-legend" class="mt-3 space-y-1.5 max-h-28 overflow-y-auto custom-scrollbar pr-1"></div>
+        </div>
+      </section>
+
+      <!-- Real-time Data Table & Mobile Card View -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">상세 데이터 목록</h2>
+            <span id="filtered-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800 tabular-nums">
+              0건
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>페이지당 표시:</span>
+            <select id="page-size-select" class="rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 text-slate-700 dark:text-slate-200 focus:outline-none">
+              <option value="15">15행</option>
+              <option value="30" selected>30행</option>
+              <option value="50">50행</option>
+              <option value="100">100행</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Desktop / Tablet Responsive Table -->
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr id="table-head-row" class="bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                <!-- Dynamic sortable headers -->
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-table-state" class="hidden py-12 px-4 text-center">
+          <p class="text-sm font-medium text-slate-600 dark:text-slate-300">조건에 일치하는 데이터가 없습니다.</p>
+          <p class="text-xs text-slate-400 mt-1">검색어나 필터 조건을 변경해 보세요.</p>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="px-4 sm:px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <div id="pagination-info" class="tabular-nums">전체 0건 중 0-0 표시</div>
+          <div class="flex items-center gap-1.5">
+            <button id="prev-page-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none font-medium text-slate-700 dark:text-slate-200 transition cursor-pointer">
+              이전
+            </button>
+            <span id="page-indicator" class="px-2.5 py-1 font-semibold text-slate-700 dark:text-slate-200 tabular-nums">1 / 1</span>
+            <button id="next-page-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none font-medium text-slate-700 dark:text-slate-200 transition cursor-pointer">
+              다음
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Row Detail Modal (Click any row to inspect full details) -->
+  <div id="row-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">레코드 상세 정보</h3>
+        <button id="close-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-body-content" class="p-5 overflow-y-auto custom-scrollbar space-y-3 text-sm"></div>
+      <div class="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-end">
+        <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Tooltip for D3 Charts -->
+  <div id="chart-tooltip" class="chart-tooltip opacity-0 bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs rounded-xl px-3 py-2 shadow-lg border border-slate-700"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /**
+     * Real-time Google Sheets CSV Dashboard
+     * - Automatically fetches and parses published Google Sheets CSV every 30 seconds
+     * - Dynamically infers column types (Numeric, Categorical, Date/Time, Text)
+     * - Builds interactive KPIs, D3 Bar/Line & Donut charts, multi-facet filters, and sortable table
+     */
+
+    const CSV_SOURCE_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTp61trgXBtJjoq4UDvvojnpRJ4d1vXEsz9B4WnrD6idBtfNLhKXnszzW5siWBBCYPM9vNBegN_X70t/pub?output=csv';
+    const REFRESH_INTERVAL_SEC = 30;
+    const RING_CIRCUMFERENCE = 56.55; // 2 * PI * 9
+
+    // Application State
+    const state = {
+      headers: [],
+      rows: [],
+      filteredRows: [],
+      previousRowSignatures: new Set(),
+      updatedRowIndices: new Set(),
+      columnMeta: {}, // { colName: { type: 'number'|'category'|'date'|'text', uniqueValues: [], min, max, sum } }
+      numericCols: [],
+      categoryCols: [],
+      dateCols: [],
+      // Filters & Sorting
+      searchQuery: '',
+      activeFilters: {}, // { colName: selectedValue }
+      sortCol: null,
+      sortDir: 'asc',
+      // Pagination
+      currentPage: 1,
+      pageSize: 30,
+      // Chart settings
+      mainChartDimension: null,
+      mainChartMetric: '__COUNT__',
+      mainChartType: 'bar', // 'bar' | 'line'
+      donutDimension: null,
+      // Timer & Lifecycle
+      secondsLeft: REFRESH_INTERVAL_SEC,
+      isAutoRefreshEnabled: true,
+      timerId: null,
+      isFetching: false,
+      lastFetchTime: null
+    };
+
+    // Color Palette for Categories & Charts
+    const CHART_COLORS = [
+      '#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899',
+      '#8b5cf6', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
+    ];
+
+    // DOM Elements Cache
+    const els = {
+      liveDot: document.getElementById('live-dot'),
+      liveStatusText: document.getElementById('live-status-text'),
+      lastUpdatedText: document.getElementById('last-updated-text'),
+      countdownRing: document.getElementById('countdown-ring'),
+      countdownSeconds: document.getElementById('countdown-seconds'),
+      topProgressBar: document.getElementById('top-progress-bar'),
+      toggleAutoRefreshBtn: document.getElementById('toggle-autorefresh-btn'),
+      iconPause: document.getElementById('icon-pause'),
+      iconPlay: document.getElementById('icon-play'),
+      manualRefreshBtn: document.getElementById('manual-refresh-btn'),
+      refreshSpinner: document.getElementById('refresh-spinner'),
+      exportCsvBtn: document.getElementById('export-csv-btn'),
+      errorBanner: document.getElementById('error-banner'),
+      errorTitle: document.getElementById('error-title'),
+      errorMessage: document.getElementById('error-message'),
+      retryFetchBtn: document.getElementById('retry-fetch-btn'),
+      loadingSkeleton: document.getElementById('loading-skeleton'),
+      dashboardContent: document.getElementById('dashboard-content'),
+      kpiGrid: document.getElementById('kpi-grid'),
+      searchInput: document.getElementById('search-input'),
+      clearSearchBtn: document.getElementById('clear-search-btn'),
+      dynamicFilters: document.getElementById('dynamic-filters'),
+      resetFiltersBtn: document.getElementById('reset-filters-btn'),
+      categoryPillsContainer: document.getElementById('category-pills-container'),
+      chartDimensionSelect: document.getElementById('chart-dimension-select'),
+      chartMetricSelect: document.getElementById('chart-metric-select'),
+      chartTypeBar: document.getElementById('chart-type-bar'),
+      chartTypeLine: document.getElementById('chart-type-line'),
+      mainChartContainer: document.getElementById('main-chart-container'),
+      donutDimensionSelect: document.getElementById('donut-dimension-select'),
+      donutChartContainer: document.getElementById('donut-chart-container'),
+      donutLegend: document.getElementById('donut-legend'),
+      filteredCountBadge: document.getElementById('filtered-count-badge'),
+      pageSizeSelect: document.getElementById('page-size-select'),
+      tableHeadRow: document.getElementById('table-head-row'),
+      tableBody: document.getElementById('table-body'),
+      emptyTableState: document.getElementById('empty-table-state'),
+      paginationInfo: document.getElementById('pagination-info'),
+      prevPageBtn: document.getElementById('prev-page-btn'),
+      nextPageBtn: document.getElementById('next-page-btn'),
+      pageIndicator: document.getElementById('page-indicator'),
+      tooltip: document.getElementById('chart-tooltip'),
+      toastContainer: document.getElementById('toast-container'),
+      modal: document.getElementById('row-detail-modal'),
+      modalBody: document.getElementById('modal-body-content'),
+      closeModalBtn: document.getElementById('close-modal-btn'),
+      modalConfirmBtn: document.getElementById('modal-confirm-btn')
+    };
+
+    /**
+     * Robust CSV Parser (RFC 4180 compliant: handles quoted fields, escaped quotes, newlines inside quotes)
+     */
+    function parseCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, '').trim();
+      if (!cleanText) return { headers: [], rows: [] };
+
+      const records = [];
+      let currentField = '';
+      let currentRow = [];
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const char = cleanText[i];
+        const nextChar = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && nextChar === '"') {
+            currentField += '"';
+            i++;
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            currentField += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ',') {
+            currentRow.push(currentField.trim());
+            currentField = '';
+          } else if (char === '\r' && nextChar === '\n') {
+            currentRow.push(currentField.trim());
+            records.push(currentRow);
+            currentRow = [];
+            currentField = '';
+            i++;
+          } else if (char === '\n' || char === '\r') {
+            currentRow.push(currentField.trim());
+            records.push(currentRow);
+            currentRow = [];
+            currentField = '';
+          } else {
+            currentField += char;
+          }
+        }
+      }
+      if (currentField.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        records.push(currentRow);
+      }
+
+      if (records.length === 0) return { headers: [], rows: [] };
+
+      // Ensure unique non-empty header names
+      const rawHeaders = records[0];
+      const headerCounts = {};
+      const headers = rawHeaders.map((h, idx) => {
+        const base = h || `열_${idx + 1}`;
+        headerCounts[base] = (headerCounts[base] || 0) + 1;
+        return headerCounts[base] > 1 ? `${base}_${headerCounts[base]}` : base;
+      });
+
+      const rows = [];
+      for (let r = 1; r < records.length; r++) {
+        const vals = records[r];
+        // Skip completely empty rows
+        if (vals.every(v => v === '')) continue;
+        const rowObj = { __rowIndex: r };
+        headers.forEach((h, idx) => {
+          rowObj[h] = vals[idx] !== undefined ? vals[idx] : '';
+        });
+        rows.push(rowObj);
+      }
+
+      return { headers, rows };
+    }
+
+    /**
+     * Extract numeric value from formatted strings (e.g., "1,250", "₩45,000", "88.5%")
+     */
+    function parseNumericValue(val) {
+      if (val === null || val === undefined || val === '') return NaN;
+      const str = String(val).trim();
+      // Ignore date-like or phone-like strings with multiple hyphens/slashes
+      if (/^\d{2,4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(str)) return NaN;
+      if (/^0\d{1,2}-\d{3,4}-\d{4}$/.test(str)) return NaN;
+      const cleaned = str.replace(/[₩$€¥£,\s%원개건명회]/g, '');
+      if (!cleaned || !/^[-+]?\d*\.?\d+$/.test(cleaned)) return NaN;
+      return parseFloat(cleaned);
+    }
+
+    /**
+     * Analyze columns to automatically classify into numeric, category, date, or text
+     */
+    function analyzeSchema(headers, rows) {
+      const meta = {};
+      const numericCols = [];
+      const categoryCols = [];
+      const dateCols = [];
+
+      headers.forEach(col => {
+        const nonEmpty = rows.map(r => r[col]).filter(v => v !== '' && v !== null && v !== undefined);
+        const total = nonEmpty.length;
+        let numCount = 0;
+        let dateCount = 0;
+        const nums = [];
+        const uniqueSet = new Set();
+
+        nonEmpty.forEach(v => {
+          uniqueSet.add(v);
+          const n = parseNumericValue(v);
+          if (!isNaN(n)) {
+            numCount++;
+            nums.push(n);
+          } else if (
+            /^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(v) ||
+            /^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}/.test(v) ||
+            /시간|일시|날짜|일자|date|time|timestamp/i.test(col)
+          ) {
+            if (!isNaN(Date.parse(v.replace(/\./g, '-')))) {
+              dateCount++;
+            }
+          }
+        });
+
+        let type = 'text';
+        const isIdLike = /^(id|no|번호|순번|코드|code|전화|연락처|phone)$/i.test(col.trim());
+
+        if (total > 0 && dateCount / total >= 0.7) {
+          type = 'date';
+          dateCols.push(col);
+        } else if (total > 0 && numCount / total >= 0.75 && !isIdLike) {
+          type = 'number';
+          numericCols.push(col);
+        } else if (total > 0 && uniqueSet.size >= 2 && uniqueSet.size <= Math.min(25, Math.max(4, Math.floor(total * 0.6)))) {
+          type = 'category';
+          categoryCols.push(col);
+        }
+
+        meta[col] = {
+          type,
+          uniqueValues: Array.from(uniqueSet),
+          sum: nums.reduce((a, b) => a + b, 0),
+          min: nums.length ? Math.min(...nums) : 0,
+          max: nums.length ? Math.max(...nums) : 0,
+          avg: nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0
+        };
+      });
+
+      // Fallback: if no category columns detected, pick the first text column with reasonable cardinality
+      if (categoryCols.length === 0 && headers.length > 0) {
+        const fallbackCol = headers.find(h => meta[h].type !== 'number' && meta[h].uniqueValues.length > 1 && meta[h].uniqueValues.length <= 40) || headers[0];
+        if (fallbackCol) {
+          meta[fallbackCol].type = 'category';
+          categoryCols.push(fallbackCol);
+        }
+      }
+
+      state.columnMeta = meta;
+      state.numericCols = numericCols;
+      state.categoryCols = categoryCols;
+      state.dateCols = dateCols;
+
+      // Set default chart dimensions if unset or no longer valid
+      if (!state.mainChartDimension || !headers.includes(state.mainChartDimension)) {
+        state.mainChartDimension = dateCols[0] || categoryCols[0] || headers[0];
+      }
+      if (state.mainChartMetric !== '__COUNT__' && !numericCols.includes(state.mainChartMetric)) {
+        state.mainChartMetric = numericCols[0] || '__COUNT__';
+      }
+      if (!state.donutDimension || !headers.includes(state.donutDimension)) {
+        state.donutDimension = categoryCols[0] || headers[0];
+      }
+    }
+
+    /**
+     * Fetch live CSV with cache busting and CORS fallback support
+     */
+    async function fetchLiveCSV(isManual = false) {
+      if (state.isFetching) return;
+      state.isFetching = true;
+      els.refreshSpinner.classList.add('animate-spin');
+
+      const cacheBuster = `&_cb=${Date.now()}`;
+      const targetUrl = `${CSV_SOURCE_URL}${cacheBuster}`;
+
+      // Try direct fetch first, then fallback CORS proxy if sandbox blocks cross-origin redirect
+      const endpoints = [
+        targetUrl,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`
+      ];
+
+      let csvText = null;
+      let lastErr = null;
+
+      for (const url of endpoints) {
+        try {
+          const response = await fetch(url, { cache: 'no-store' });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const text = await response.text();
+          // Ensure it's not an HTML error page
+          if (text && !text.trim().startsWith('<!DOCTYPE html>')) {
+            csvText = text;
+            break;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      state.isFetching = false;
+      els.refreshSpinner.classList.remove('animate-spin');
+
+      if (!csvText) {
+        els.errorBanner.classList.remove('hidden');
+        els.errorTitle.textContent = 'Google Sheets 데이터 연결 실패';
+        els.errorMessage.textContent = `네트워크 또는 권한 문제로 데이터를 가져오지 못했습니다 (${lastErr?.message || '연결 오류'}). 30초 후 자동으로 재시도합니다.`;
+        els.liveDot.classList.replace('bg-emerald-500', 'bg-amber-500');
+        els.liveStatusText.textContent = 'RETRYING';
+        return;
+      }
+
+      // Hide error banner & restore live badge
+      els.errorBanner.classList.add('hidden');
+      els.liveDot.classList.replace('bg-amber-500', 'bg-emerald-500');
+      els.liveStatusText.textContent = 'LIVE';
+
+      const { headers, rows } = parseCSV(csvText);
+
+      // Detect newly added or modified rows compared to previous fetch
+      const newSignatures = new Set();
+      const updatedIndices = new Set();
+      const hasPrevious = state.previousRowSignatures.size > 0;
+
+      rows.forEach((row, idx) => {
+        const sig = headers.map(h => row[h]).join('||');
+        newSignatures.add(sig);
+        if (hasPrevious && !state.previousRowSignatures.has(sig)) {
+          updatedIndices.add(row.__rowIndex);
+        }
+      });
+
+      state.previousRowSignatures = newSignatures;
+      state.updatedRowIndices = updatedIndices;
+      state.headers = headers;
+      state.rows = rows;
+      state.lastFetchTime = new Date();
+
+      // Update timestamp label
+      const timeStr = state.lastFetchTime.toLocaleTimeString('ko-KR', { hour12: false });
+      els.lastUpdatedText.textContent = `최근 갱신: ${timeStr} (총 ${rows.length.toLocaleString()}건)`;
+
+      // Analyze schema & render UI
+      analyzeSchema(headers, rows);
+      buildControls();
+      applyFiltersAndRender();
+
+      // Reveal dashboard
+      els.loadingSkeleton.classList.add('hidden');
+      els.dashboardContent.classList.remove('hidden');
+
+      if (isManual) {
+        showToast('최신 데이터로 동기화되었습니다.');
+      } else if (updatedIndices.size > 0) {
+        showToast(`새로운 변경사항 ${updatedIndices.size}건이 반영되었습니다.`);
+      }
+    }
+
+    /**
+     * Build Dynamic Filter Dropdowns, Category Pills, and Chart Selectors
+     */
+    function buildControls() {
+      // 1. Dynamic Category Filter Dropdowns (up to 3 category columns)
+      const filterableCols = state.categoryCols.slice(0, 3);
+      els.dynamicFilters.innerHTML = '';
+
+      filterableCols.forEach(col => {
+        const currentVal = state.activeFilters[col] || '';
+        const options = state.columnMeta[col].uniqueValues.slice().sort((a, b) => a.localeCompare(b, 'ko'));
+
+        const select = document.createElement('select');
+        select.className = 'text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer';
+        select.setAttribute('aria-label', `${col} 필터`);
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = `${col}: 전체`;
+        select.appendChild(defaultOpt);
+
+        options.forEach(optVal => {
+          const opt = document.createElement('option');
+          opt.value = optVal;
+          opt.textContent = optVal;
+          if (optVal === currentVal) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.addEventListener('change', (e) => {
+          if (e.target.value) {
+            state.activeFilters[col] = e.target.value;
+          } else {
+            delete state.activeFilters[col];
+          }
+          state.currentPage = 1;
+          applyFiltersAndRender();
+        });
+
+        els.dynamicFilters.appendChild(select);
+      });
+
+      // 2. Quick Filter Pills for Primary Category Column
+      const primaryCat = state.categoryCols[0];
+      if (primaryCat && state.columnMeta[primaryCat].uniqueValues.length <= 12) {
+        els.categoryPillsContainer.classList.remove('hidden');
+        const vals = state.columnMeta[primaryCat].uniqueValues;
+        const activeVal = state.activeFilters[primaryCat] || '';
+
+        let pillsHtml = `
+          <span class="text-[11px] font-semibold text-slate-400 mr-1 shrink-0">${escapeHtml(primaryCat)}:</span>
+          <button type="button" data-pill-val="" class="pill-btn px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition cursor-pointer ${
+            activeVal === ''
+              ? 'bg-indigo-600 text-white shadow-xs'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+          }">전체 (${state.rows.length})</button>
+        `;
+
+        vals.forEach(v => {
+          const count = state.rows.filter(r => r[primaryCat] === v).length;
+          const isSelected = activeVal === v;
+          pillsHtml += `
+            <button type="button" data-pill-val="${escapeHtml(v)}" class="pill-btn px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 transition cursor-pointer ${
+              isSelected
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }">${escapeHtml(v)} <span class="opacity-75 text-[11px]">(${count})</span></button>
+          `;
+        });
+
+        els.categoryPillsContainer.innerHTML = pillsHtml;
+        els.categoryPillsContainer.querySelectorAll('.pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-pill-val');
+            if (val) {
+              state.activeFilters[primaryCat] = val;
+            } else {
+              delete state.activeFilters[primaryCat];
+            }
+            state.currentPage = 1;
+            buildControls();
+            applyFiltersAndRender();
+          });
+        });
+      } else {
+        els.categoryPillsContainer.classList.add('hidden');
+      }
+
+      // 3. Chart Selectors
+      const dimCandidates = [...new Set([...state.dateCols, ...state.categoryCols, ...state.headers])];
+      els.chartDimensionSelect.innerHTML = dimCandidates.map(col =>
+        `<option value="${escapeHtml(col)}" ${col === state.mainChartDimension ? 'selected' : ''}>기준: ${escapeHtml(col)}</option>`
+      ).join('');
+
+      const metricOptions = [
+        `<option value="__COUNT__" ${state.mainChartMetric === '__COUNT__' ? 'selected' : ''}>지표: 건수 (Count)</option>`,
+        ...state.numericCols.map(col =>
+          `<option value="${escapeHtml(col)}" ${col === state.mainChartMetric ? 'selected' : ''}>합계: ${escapeHtml(col)}</option>`
+        )
+      ];
+      els.chartMetricSelect.innerHTML = metricOptions.join('');
+
+      const donutCandidates = [...new Set([...state.categoryCols, ...state.headers])];
+      els.donutDimensionSelect.innerHTML = donutCandidates.map(col =>
+        `<option value="${escapeHtml(col)}" ${col === state.donutDimension ? 'selected' : ''}>${escapeHtml(col)}</option>`
+      ).join('');
+    }
+
+    /**
+     * Filter, Sort, and Render KPIs, Charts, and Table
+     */
+    function applyFiltersAndRender() {
+      const q = state.searchQuery.toLowerCase().trim();
+      const filterEntries = Object.entries(state.activeFilters);
+
+      // Show/hide reset button
+      if (q || filterEntries.length > 0) {
+        els.resetFiltersBtn.classList.remove('hidden');
+      } else {
+        els.resetFiltersBtn.classList.add('hidden');
+      }
+
+      // Filter rows
+      let result = state.rows.filter(row => {
+        for (const [col, targetVal] of filterEntries) {
+          if (row[col] !== targetVal) return false;
+        }
+        if (q) {
+          const match = state.headers.some(h => String(row[h]).toLowerCase().includes(q));
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      // Sort rows
+      if (state.sortCol) {
+        const col = state.sortCol;
+        const isNum = state.columnMeta[col]?.type === 'number';
+        const dir = state.sortDir === 'asc' ? 1 : -1;
+
+        result.sort((a, b) => {
+          const va = a[col];
+          const vb = b[col];
+          if (isNum) {
+            const na = parseNumericValue(va);
+            const nb = parseNumericValue(vb);
+            if (isNaN(na) && isNaN(nb)) return 0;
+            if (isNaN(na)) return 1;
+            if (isNaN(nb)) return -1;
+            return (na - nb) * dir;
+          }
+          return String(va).localeCompare(String(vb), 'ko') * dir;
+        });
+      }
+
+      state.filteredRows = result;
+      els.filteredCountBadge.textContent = `${result.length.toLocaleString()}건`;
+
+      renderKPICards(result);
+      renderMainChart(result);
+      renderDonutChart(result);
+      renderTable(result);
+    }
+
+    /**
+     * Render Dynamic KPI Cards based on filtered dataset
+     */
+    function renderKPICards(data) {
+      const cards = [];
+
+      // Card 1: Total Filtered Records vs Total Dataset
+      const ratio = state.rows.length > 0 ? Math.round((data.length / state.rows.length) * 100) : 0;
+      cards.push({
+        label: '조회된 데이터 건수',
+        value: `${data.length.toLocaleString()}건`,
+        sub: `전체 ${state.rows.length.toLocaleString()}건 중 ${ratio}%`,
+        accent: 'indigo'
+      });
+
+      // Up to 3 Numeric Metric Summary Cards
+      state.numericCols.slice(0, 3).forEach((col, idx) => {
+        const nums = data.map(r => parseNumericValue(r[col])).filter(n => !isNaN(n));
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const avg = nums.length ? sum / nums.length : 0;
+        const accents = ['emerald', 'sky', 'amber'];
+
+        cards.push({
+          label: `${col} 합계`,
+          value: formatCompactNumber(sum),
+          sub: `평균 ${formatCompactNumber(avg)} · 최대 ${formatCompactNumber(nums.length ? Math.max(...nums) : 0)}`,
+          accent: accents[idx % accents.length]
+        });
+      });
+
+      // If fewer than 4 cards, fill remaining slots with top Category insights
+      if (cards.length < 4) {
+        state.categoryCols.slice(0, 4 - cards.length).forEach(col => {
+          const counts = {};
+          data.forEach(r => {
+            const k = r[col] || '(미지정)';
+            counts[k] = (counts[k] || 0) + 1;
+          });
+          const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+          const top = sorted[0];
+          cards.push({
+            label: `최다 ${col}`,
+            value: top ? top[0] : '-',
+            sub: top ? `${top[1].toLocaleString()}건 (${Math.round((top[1] / Math.max(1, data.length)) * 100)}%) · 총 ${sorted.length}종` : '데이터 없음',
+            accent: 'violet'
+          });
+        });
+      }
+
+      els.kpiGrid.innerHTML = cards.slice(0, 4).map(c => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">${escapeHtml(c.label)}</span>
+            <span class="w-2 h-2 rounded-full bg-${c.accent}-500"></span>
+          </div>
+          <div class="mt-2.5 text-2xl font-bold text-slate-900 dark:text-white tabular-nums truncate" title="${escapeHtml(c.value)}">
+            ${escapeHtml(c.value)}
+          </div>
+          <div class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums truncate">
+            ${escapeHtml(c.sub)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Render Responsive D3 Bar or Line Chart
+     */
+    function renderMainChart(data) {
+      const container = els.mainChartContainer;
+      container.innerHTML = '';
+
+      const dim = state.mainChartDimension;
+      const metric = state.mainChartMetric;
+      if (!dim || data.length === 0) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">표시할 차트 데이터가 없습니다.</div>`;
+        return;
+      }
+
+      // Group data by dimension
+      const groupedMap = new Map();
+      data.forEach(row => {
+        const key = row[dim] || '(미지정)';
+        const prev = groupedMap.get(key) || 0;
+        if (metric === '__COUNT__') {
+          groupedMap.set(key, prev + 1);
+        } else {
+          const val = parseNumericValue(row[metric]);
+          groupedMap.set(key, prev + (isNaN(val) ? 0 : val));
+        }
+      });
+
+      let series = Array.from(groupedMap, ([label, value]) => ({ label, value }));
+
+      // Sort chronologically if date column, otherwise descending by value (top 15)
+      if (state.dateCols.includes(dim)) {
+        series.sort((a, b) => new Date(a.label.replace(/\./g, '-')) - new Date(b.label.replace(/\./g, '-')));
+        if (series.length > 25) series = series.slice(-25);
+      } else {
+        series.sort((a, b) => b.value - a.value);
+        if (series.length > 15) series = series.slice(0, 15);
+      }
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(280, rect.width);
+      const height = Math.max(220, rect.height);
+      const margin = { top: 16, right: 16, bottom: 44, left: 52 };
+      const innerW = width - margin.left - margin.right;
+      const innerH = height - margin.top - margin.bottom;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const axisColor = isDark ? '#475569' : '#cbd5e1';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      const svg = d3.select(container)
+        .append('svg')
+        .attr('width', width)
+        .attr('height', height)
+        .attr('viewBox', `0 0 ${width} ${height}`);
+
+      const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+      const x = d3.scaleBand()
+        .domain(series.map(d => d.label))
+        .range([0, innerW])
+        .padding(0.32);
+
+      const maxVal = d3.max(series, d => d.value) || 10;
+      const y = d3.scaleLinear()
+        .domain([0, maxVal * 1.12])
+        .nice()
+        .range([innerH, 0]);
+
+      // Horizontal Grid Lines
+      g.append('g')
+        .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(''))
+        .selectAll('line')
+        .attr('stroke', isDark ? '#1e293b' : '#f1f5f9')
+        .attr('stroke-dasharray', '3,3');
+      g.selectAll('.domain').remove();
+
+      // Y Axis
+      g.append('g')
+        .call(d3.axisLeft(y).ticks(5).tickFormat(d => formatCompactNumber(d)))
+        .call(g => g.select('.domain').remove())
+        .selectAll('text')
+        .attr('fill', textColor)
+        .style('font-size', '11px');
+
+      // X Axis
+      const xAxis = g.append('g')
+        .attr('transform', `translate(0,${innerH})`)
+        .call(d3.axisBottom(x).tickFormat(d => d.length > 10 ? d.slice(0, 10) + '…' : d));
+
+      xAxis.select('.domain').attr('stroke', axisColor);
+      xAxis.selectAll('line').remove();
+      xAxis.selectAll('text')
+        .attr('fill', textColor)
+        .style('font-size', '11px')
+        .attr('transform', series.length > 6 ? 'rotate(-22)' : 'rotate(0)')
+        .style('text-anchor', series.length > 6 ? 'end' : 'middle');
+
+      const metricLabel = metric === '__COUNT__' ? '건수' : metric;
+
+      if (state.mainChartType === 'bar') {
+        g.selectAll('.bar')
+          .data(series)
+          .enter()
+          .append('rect')
+          .attr('x', d => x(d.label))
+          .attr('y', d => y(d.value))
+          .attr('width', x.bandwidth())
+          .attr('height', d => Math.max(2, innerH - y(d.value)))
+          .attr('rx', 6)
+          .attr('fill', '#4f46e5')
+          .style('cursor', 'pointer')
+          .on('mouseenter', function (event, d) {
+            d3.select(this).attr('fill', '#6366f1');
+            showTooltip(event, `<div class="font-semibold">${escapeHtml(d.label)}</div><div class="text-indigo-300 mt-0.5">${escapeHtml(metricLabel)}: <b>${d.value.toLocaleString()}</b></div>`);
+          })
+          .on('mousemove', moveTooltip)
+          .on('mouseleave', function () {
+            d3.select(this).attr('fill', '#4f46e5');
+            hideTooltip();
+          })
+          .on('click', (_, d) => {
+            if (state.categoryCols.includes(dim)) {
+              state.activeFilters[dim] = d.label;
+              state.currentPage = 1;
+              buildControls();
+              applyFiltersAndRender();
+            }
+          });
+      } else {
+        // Area + Line + Dots
+        const area = d3.area()
+          .x(d => x(d.label) + x.bandwidth() / 2)
+          .y0(innerH)
+          .y1(d => y(d.value))
+          .curve(d3.curveMonotoneX);
+
+        const line = d3.line()
+          .x(d => x(d.label) + x.bandwidth() / 2)
+          .y(d => y(d.value))
+          .curve(d3.curveMonotoneX);
+
+        g.append('path')
+          .datum(series)
+          .attr('fill', 'rgba(79, 70, 229, 0.14)')
+          .attr('d', area);
+
+        g.append('path')
+          .datum(series)
+          .attr('fill', 'none')
+          .attr('stroke', '#4f46e5')
+          .attr('stroke-width', 2.5)
+          .attr('d', line);
+
+        g.selectAll('.dot')
+          .data(series)
+          .enter()
+          .append('circle')
+          .attr('cx', d => x(d.label) + x.bandwidth() / 2)
+          .attr('cy', d => y(d.value))
+          .attr('r', 4.5)
+          .attr('fill', '#4f46e5')
+          .attr('stroke', isDark ? '#0f172a' : '#ffffff')
+          .attr('stroke-width', 2)
+          .style('cursor', 'pointer')
+          .on('mouseenter', function (event, d) {
+            d3.select(this).attr('r', 6.5);
+            showTooltip(event, `<div class="font-semibold">${escapeHtml(d.label)}</div><div class="text-indigo-300 mt-0.5">${escapeHtml(metricLabel)}: <b>${d.value.toLocaleString()}</b></div>`);
+          })
+          .on('mousemove', moveTooltip)
+          .on('mouseleave', function () {
+            d3.select(this).attr('r', 4.5);
+            hideTooltip();
+          });
+      }
+    }
+
+    /**
+     * Render Responsive D3 Donut Chart & Interactive Legend
+     */
+    function renderDonutChart(data) {
+      const container = els.donutChartContainer;
+      container.innerHTML = '';
+      els.donutLegend.innerHTML = '';
+
+      const dim = state.donutDimension;
+      if (!dim || data.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400">데이터 없음</div>`;
+        return;
+      }
+
+      const counts = new Map();
+      data.forEach(r => {
+        const key = r[dim] || '(미지정)';
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+
+      let items = Array.from(counts, ([label, value]) => ({ label, value }))
+        .sort((a, b) => b.value - a.value);
+
+      // Group tail categories into "기타" if more than 7 slices
+      if (items.length > 7) {
+        const top = items.slice(0, 6);
+        const restSum = items.slice(6).reduce((acc, cur) => acc + cur.value, 0);
+        top.push({ label: '기타', value: restSum });
+        items = top;
+      }
+
+      const total = data.length;
+      const size = 190;
+      const radius = size / 2;
+      const innerRadius = radius * 0.62;
+
+      const svg = d3.select(container)
+        .append('svg')
+        .attr('width', size)
+        .attr('height', size)
+        .append('g')
+        .attr('transform', `translate(${radius},${radius})`);
+
+      const pie = d3.pie().value(d => d.value).sort(null);
+      const arc = d3.arc().innerRadius(innerRadius).outerRadius(radius - 4).cornerRadius(4);
+
+      const isDark = document.documentElement.classList.contains('dark');
+
+      svg.selectAll('path')
+        .data(pie(items))
+        .enter()
+        .append('path')
+        .attr('d', arc)
+        .attr('fill', (_, i) => CHART_COLORS[i % CHART_COLORS.length])
+        .attr('stroke', isDark ? '#0f172a' : '#ffffff')
+        .attr('stroke-width', 2)
+        .style('cursor', 'pointer')
+        .on('mouseenter', function (event, d) {
+          d3.select(this).transition().duration(150).attr('transform', 'scale(1.04)');
+          const pct = ((d.data.value / total) * 100).toFixed(1);
+          showTooltip(event, `<div class="font-semibold">${escapeHtml(d.data.label)}</div><div class="text-slate-300 mt-0.5">${d.data.value.toLocaleString()}건 (${pct}%)</div>`);
+        })
+        .on('mousemove', moveTooltip)
+        .on('mouseleave', function () {
+          d3.select(this).transition().duration(150).attr('transform', 'scale(1)');
+          hideTooltip();
+        });
+
+      // Center Label inside Donut
+      svg.append('text')
+        .attr('text-anchor', 'middle')
+        .attr('dy', '-0.15em')
+        .attr('fill', isDark ? '#f8fafc' : '#0f172a')
+        .style('font-size', '18px')
+        .style('font-weight', '700')
+        .text(total.toLocaleString());
+
+      svg.append('text')
+        .attr('text-anchor', 'middle')
+        .attr('dy', '1.25em')
+        .attr('fill', isDark ? '#94a3b8' : '#64748b')
+        .style('font-size', '11px')
+        .text('총 건수');
+
+      // Legend List
+      els.donutLegend.innerHTML = items.map((item, idx) => {
+        const color = CHART_COLORS[idx % CHART_COLORS.length];
+        const pct = ((item.value / total) * 100).toFixed(1);
+        return `
+          <div class="flex items-center justify-between text-xs py-1 px-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/70">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color}"></span>
+              <span class="truncate text-slate-700 dark:text-slate-200 font-medium">${escapeHtml(item.label)}</span>
+            </div>
+            <div class="shrink-0 ml-2 tabular-nums text-slate-500 dark:text-slate-400">
+              <span class="font-semibold text-slate-800 dark:text-slate-100">${item.value.toLocaleString()}</span> (${pct}%)
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Render Paginated, Sortable Data Table
+     */
+    function renderTable(data) {
+      // 1. Headers
+      els.tableHeadRow.innerHTML = state.headers.map(col => {
+        const isSorted = state.sortCol === col;
+        const sortIcon = isSorted
+          ? (state.sortDir === 'asc' ? '▲' : '▼')
+          : '⇅';
+        const alignClass = state.columnMeta[col]?.type === 'number' ? 'text-right' : 'text-left';
+
+        return `
+          <th scope="col" data-sort-col="${escapeHtml(col)}" class="px-4 py-3.5 whitespace-nowrap cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800 transition ${alignClass}">
+            <div class="inline-flex items-center gap-1.5 ${state.columnMeta[col]?.type === 'number' ? 'justify-end' : ''}">
+              <span>${escapeHtml(col)}</span>
+              <span class="text-[10px] ${isSorted ? 'text-indigo-600 dark:text-indigo-400' : 'opacity-40'}">${sortIcon}</span>
+            </div>
+          </th>
+        `;
+      }).join('');
+
+      els.tableHeadRow.querySelectorAll('th[data-sort-col]').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.getAttribute('data-sort-col');
+          if (state.sortCol === col) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortCol = col;
+            state.sortDir = 'asc';
+          }
+          applyFiltersAndRender();
+        });
+      });
+
+      // 2. Pagination Math
+      const totalItems = data.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+      if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+      const startIdx = (state.currentPage - 1) * state.pageSize;
+      const endIdx = Math.min(startIdx + state.pageSize, totalItems);
+      const pageRows = data.slice(startIdx, endIdx);
+
+      // Update Pagination Controls
+      els.paginationInfo.textContent = totalItems === 0
+        ? '표시할 데이터 없음'
+        : `전체 ${totalItems.toLocaleString()}건 중 ${(startIdx + 1).toLocaleString()}-${endIdx.toLocaleString()} 표시`;
+      els.pageIndicator.textContent = `${state.currentPage} / ${totalPages}`;
+      els.prevPageBtn.disabled = state.currentPage <= 1;
+      els.nextPageBtn.disabled = state.currentPage >= totalPages;
+
+      if (pageRows.length === 0) {
+        els.tableBody.innerHTML = '';
+        els.emptyTableState.classList.remove('hidden');
+        return;
+      }
+
+      els.emptyTableState.classList.add('hidden');
+
+      // 3. Render Rows
+      els.tableBody.innerHTML = pageRows.map(row => {
+        const isUpdated = state.updatedRowIndices.has(row.__rowIndex);
+        const cells = state.headers.map(col => {
+          const rawVal = row[col];
+          const meta = state.columnMeta[col];
+
+          if (meta?.type === 'number') {
+            return `<td class="px-4 py-3 whitespace-nowrap text-right tabular-nums font-medium text-slate-800 dark:text-slate-100">${escapeHtml(rawVal)}</td>`;
+          }
+          if (meta?.type === 'category' && rawVal) {
+            const badgeStyle = getBadgeStyle(rawVal);
+            return `<td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeStyle}">${escapeHtml(rawVal)}</span></td>`;
+          }
+          return `<td class="px-4 py-3 max-w-xs truncate text-slate-600 dark:text-slate-300" title="${escapeHtml(rawVal)}">${escapeHtml(rawVal)}</td>`;
+        }).join('');
+
+        return `<tr data-row-idx="${row.__rowIndex}" class="hover:bg-indigo-50/50 dark:hover:bg-slate-800/60 transition cursor-pointer ${isUpdated ? 'row-updated' : ''}">${cells}</tr>`;
+      }).join('');
+
+      // Attach Row Click for Detail Modal
+      els.tableBody.querySelectorAll('tr[data-row-idx]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const rIdx = Number(tr.getAttribute('data-row-idx'));
+          const rowObj = state.rows.find(r => r.__rowIndex === rIdx);
+          if (rowObj) openRowModal(rowObj);
+        });
+      });
+    }
+
+    /**
+     * Semantic color badges for status/category strings
+     */
+    function getBadgeStyle(text) {
+      const t = String(text).toLowerCase();
+      if (/완료|정상|승인|성공|활성|active|done|ok|pass|가동/.test(t)) {
+        return 'bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+      }
+      if (/진행|대기|검토|보류|pending|progress|wait|점검/.test(t)) {
+        return 'bg-amber-50 text-amber-700 border border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800';
+      }
+      if (/오류|실패|취소|지연|경고|중단|error|fail|cancel|alert|긴급/.test(t)) {
+        return 'bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800';
+      }
+      return 'bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+    }
+
+    /**
+     * Open Detail Modal for a clicked row
+     */
+    function openRowModal(row) {
+      els.modalBody.innerHTML = state.headers.map(col => `
+        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(col)}</span>
+          <span class="text-sm font-medium text-slate-900 dark:text-slate-100 sm:text-right break-words">${escapeHtml(row[col] || '-')}</span>
+        </div>
+      `).join('');
+      els.modal.classList.remove('hidden');
+      els.modal.classList.add('flex');
+    }
+
+    function closeRowModal() {
+      els.modal.classList.add('hidden');
+      els.modal.classList.remove('flex');
+    }
+
+    /**
+     * 30-Second Real-Time Auto-Refresh Timer Engine
+     */
+    function startAutoRefreshTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+
+      state.timerId = setInterval(() => {
+        if (!state.isAutoRefreshEnabled) return;
+
+        state.secondsLeft -= 1;
+        if (state.secondsLeft <= 0) {
+          state.secondsLeft = REFRESH_INTERVAL_SEC;
+          fetchLiveCSV(false);
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      els.countdownSeconds.textContent = state.secondsLeft;
+      const progress = state.secondsLeft / REFRESH_INTERVAL_SEC;
+      const offset = RING_CIRCUMFERENCE * (1 - progress);
+      els.countdownRing.style.strokeDashoffset = offset;
+      els.topProgressBar.style.width = `${progress * 100}%`;
+    }
+
+    /**
+     * Export currently filtered rows to downloadable CSV
+     */
+    function exportFilteredCSV() {
+      if (state.filteredRows.length === 0) {
+        showToast('내보낼 데이터가 없습니다.');
+        return;
+      }
+      const escapeCell = (val) => {
+        const s = String(val ?? '');
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const csvLines = [
+        state.headers.map(escapeCell).join(','),
+        ...state.filteredRows.map(row => state.headers.map(h => escapeCell(row[h])).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dashboard_export_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${state.filteredRows.length.toLocaleString()}건 CSV 파일이 다운로드되었습니다.`);
+    }
+
+    /**
+     * Utility Helpers
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatCompactNumber(num) {
+      if (isNaN(num)) return '0';
+      if (Math.abs(num) >= 100000000) return `${(num / 100000000).toFixed(1)}억`;
+      if (Math.abs(num) >= 10000) return `${(num / 10000).toFixed(1)}만`;
+      return Number.isInteger(num) ? num.toLocaleString() : num.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function showTooltip(event, html) {
+      els.tooltip.innerHTML = html;
+      els.tooltip.style.opacity = '1';
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      const pad = 12;
+      const x = Math.min(window.innerWidth - 180, event.clientX + pad);
+      const y = Math.max(12, event.clientY - 40);
+      els.tooltip.style.left = `${x}px`;
+      els.tooltip.style.top = `${y}px`;
+    }
+
+    function hideTooltip() {
+      els.tooltip.style.opacity = '0';
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2 transition-opacity duration-300';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-400"></span><span>${escapeHtml(message)}</span>`;
+      els.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('dashboard-theme', isDark ? 'dark' : 'light');
+      if (state.rows.length > 0) {
+        renderMainChart(state.filteredRows);
+        renderDonutChart(state.filteredRows);
+      }
+    }
+
+    // Event Listeners Setup
+    function initEventListeners() {
+      // Theme Initialization & Toggles
+      if (localStorage.getItem('dashboard-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      document.getElementById('theme-toggle-desktop').addEventListener('click', toggleDarkMode);
+      document.getElementById('theme-toggle-mobile').addEventListener('click', toggleDarkMode);
+
+      // Auto-Refresh Toggle
+      els.toggleAutoRefreshBtn.addEventListener('click', () => {
+        state.isAutoRefreshEnabled = !state.isAutoRefreshEnabled;
+        els.iconPause.classList.toggle('hidden', !state.isAutoRefreshEnabled);
+        els.iconPlay.classList.toggle('hidden', state.isAutoRefreshEnabled);
+        els.liveStatusText.textContent = state.isAutoRefreshEnabled ? 'LIVE' : 'PAUSED';
+        els.liveDot.classList.toggle('animate-ping', state.isAutoRefreshEnabled);
+        showToast(state.isAutoRefreshEnabled ? '30초 자동 갱신이 재개되었습니다.' : '자동 갱신이 일시정지되었습니다.');
+      });
+
+      // Manual Refresh & Retry
+      const triggerManualRefresh = () => {
+        state.secondsLeft = REFRESH_INTERVAL_SEC;
+        updateTimerUI();
+        fetchLiveCSV(true);
+      };
+      els.manualRefreshBtn.addEventListener('click', triggerManualRefresh);
+      els.retryFetchBtn.addEventListener('click', triggerManualRefresh);
+
+      // Export CSV
+      els.exportCsvBtn.addEventListener('click', exportFilteredCSV);
+
+      // Search Input
+      els.searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        els.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        state.currentPage = 1;
+        applyFiltersAndRender();
+      });
+
+      els.clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        els.clearSearchBtn.classList.add('hidden');
+        state.currentPage = 1;
+        applyFiltersAndRender();
+      });
+
+      // Reset All Filters
+      els.resetFiltersBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        els.searchInput.value = '';
+        els.clearSearchBtn.classList.add('hidden');
+        state.activeFilters = {};
+        state.currentPage = 1;
+        buildControls();
+        applyFiltersAndRender();
+      });
+
+      // Chart Controls
+      els.chartDimensionSelect.addEventListener('change', (e) => {
+        state.mainChartDimension = e.target.value;
+        renderMainChart(state.filteredRows);
+      });
+
+      els.chartMetricSelect.addEventListener('change', (e) => {
+        state.mainChartMetric = e.target.value;
+        renderMainChart(state.filteredRows);
+      });
+
+      els.chartTypeBar.addEventListener('click', () => {
+        state.mainChartType = 'bar';
+        els.chartTypeBar.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs transition cursor-pointer';
+        els.chartTypeLine.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        renderMainChart(state.filteredRows);
+      });
+
+      els.chartTypeLine.addEventListener('click', () => {
+        state.mainChartType = 'line';
+        els.chartTypeLine.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs transition cursor-pointer';
+        els.chartTypeBar.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        renderMainChart(state.filteredRows);
+      });
+
+      els.donutDimensionSelect.addEventListener('change', (e) => {
+        state.donutDimension = e.target.value;
+        renderDonutChart(state.filteredRows);
+      });
+
+      // Pagination Controls
+      els.pageSizeSelect.addEventListener('change', (e) => {
+        state.pageSize = Number(e.target.value);
+        state.currentPage = 1;
+        renderTable(state.filteredRows);
+      });
+
+      els.prevPageBtn.addEventListener('click', () => {
+        if (state.currentPage > 1) {
+          state.currentPage--;
+          renderTable(state.filteredRows);
+        }
+      });
+
+      els.nextPageBtn.addEventListener('click', () => {
+        const totalPages = Math.ceil(state.filteredRows.length / state.pageSize);
+        if (state.currentPage < totalPages) {
+          state.currentPage++;
+          renderTable(state.filteredRows);
+        }
+      });
+
+      // Modal Close Handlers
+      els.closeModalBtn.addEventListener('click', closeRowModal);
+      els.modalConfirmBtn.addEventListener('click', closeRowModal);
+      els.modal.addEventListener('click', (e) => {
+        if (e.target === els.modal) closeRowModal();
+      });
+
+      // Responsive Chart Redraw on Window Resize
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.rows.length > 0) {
+            renderMainChart(state.filteredRows);
+          }
+        }, 200);
+      });
+    }
+
+    // Bootstrap Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initEventListeners();
+      updateTimerUI();
+      fetchLiveCSV(false);
+      startAutoRefreshTimer();
+    });
+  </script>
+</body>
+</html>
