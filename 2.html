@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공학용 계산기 (Scientific Calculator)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 flex items-center justify-center p-2 sm:p-4 md:p-6 selection:bg-indigo-500 selection:text-white">
+
+  <!-- 토스트 메시지 (클립보드 복사 및 오류 안내용) -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toast-content" class="px-4 py-2.5 rounded-full bg-slate-900 dark:bg-slate-800 text-white text-sm font-medium shadow-xl border border-slate-700/60 flex items-center gap-2">
+      <span id="toast-icon">✓</span>
+      <span id="toast-text">복사되었습니다</span>
+    </div>
+  </div>
+
+  <!-- 메인 앱 컨테이너 -->
+  <main class="w-full max-w-5xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col lg:flex-row transition-colors duration-300">
+    
+    <!-- 왼쪽/상단: 계산기 본체 -->
+    <section class="flex-1 p-4 sm:p-6 flex flex-col justify-between">
+      
+      <!-- 상단 헤더: 타이틀, 각도 모드, 테마 토글, 모바일 히스토리 버튼 -->
+      <header class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20">
+            fx
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">공학용 계산기</h1>
+            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Scientific Calculator</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- DEG / RAD 전환 스위치 -->
+          <button id="angle-toggle" type="button" title="각도 단위 전환 (Degree / Radian)"
+            class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold tracking-wider bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-700/80 active:scale-95 transition">
+            DEG
+          </button>
+
+          <!-- 모바일/태블릿 전용 기록 열기 버튼 -->
+          <button id="mobile-history-btn" type="button" title="계산 기록 보기"
+            class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition relative">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="history-badge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+          </button>
+
+          <!-- 다크/라이트 테마 전환 버튼 -->
+          <button id="theme-toggle" type="button" title="테마 변경"
+            class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+            <!-- 해 아이콘 (다크모드일 때 표시) -->
+            <svg id="sun-icon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- 달 아이콘 (라이트모드일 때 표시) -->
+            <svg id="moon-icon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 디스플레이 화면 -->
+      <div class="relative bg-slate-50 dark:bg-slate-950/90 rounded-2xl p-4 sm:p-5 mb-4 border border-slate-200/90 dark:border-slate-800/90 shadow-inner flex flex-col justify-between min-h-[124px] sm:min-h-[140px]">
+        <!-- 상단 상태 표시줄 & 복사 버튼 -->
+        <div class="flex items-center justify-between text-xs text-slate-400 dark:text-slate-500 mb-1">
+          <div class="flex items-center gap-2 font-mono">
+            <span id="status-angle" class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold">DEG</span>
+            <span id="status-2nd" class="hidden px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">2nd</span>
+            <span id="status-ans" class="truncate max-w-[140px] sm:max-w-[200px]">Ans = 0</span>
+          </div>
+          <button id="copy-btn" type="button" title="결과값 복사"
+            class="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span class="hidden sm:inline">복사</span>
+          </button>
+        </div>
+
+        <!-- 입력 수식 표시줄 -->
+        <div id="expression-display" class="w-full text-right font-mono text-sm sm:text-base text-slate-500 dark:text-slate-400 overflow-x-auto whitespace-nowrap py-1 scrollbar-none min-h-[28px]">
+          &nbsp;
+        </div>
+
+        <!-- 메인 결과값 / 현재 입력값 -->
+        <div id="result-display" class="w-full text-right font-mono text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white overflow-x-auto whitespace-nowrap pt-1">
+          0
+        </div>
+      </div>
+
+      <!-- 키패드 영역 (반응형 그리드: 모바일 5열, 태블릿/데스크톱 5열 또는 7열 최적화) -->
+      <div id="keypad" class="grid grid-cols-5 sm:grid-cols-7 gap-1.5 sm:gap-2 select-none">
+        
+        <!-- Row 1: 과학 기능 + 제어 -->
+        <button type="button" data-action="2nd" id="btn-2nd"
+          class="calc-btn col-span-1 py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/25 active:scale-95 transition">
+          2nd
+        </button>
+        <button type="button" data-fn="sin" data-alt-fn="asin"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          sin
+        </button>
+        <button type="button" data-fn="cos" data-alt-fn="acos"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          cos
+        </button>
+        <button type="button" data-fn="tan" data-alt-fn="atan"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          tan
+        </button>
+        <button type="button" data-action="ac"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/25 active:scale-95 transition">
+          AC
+        </button>
+
+        <!-- 데스크톱/태블릿 확장 열 (모바일에서는 자연스럽게 줄바꿈되어 배치됨) -->
+        <button type="button" data-action="del"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 active:scale-95 transition flex items-center justify-center" title="지우기 (Backspace)">
+          ⌫
+        </button>
+        <button type="button" data-insert="%"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 active:scale-95 transition">
+          %
+        </button>
+
+        <!-- Row 2 -->
+        <button type="button" data-fn="log" data-alt-fn="pow10"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          log
+        </button>
+        <button type="button" data-fn="ln" data-alt-fn="exp"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          ln
+        </button>
+        <button type="button" data-insert="("
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          (
+        </button>
+        <button type="button" data-insert=")"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          )
+        </button>
+        <button type="button" data-insert="^" data-alt-insert="^2"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          xʸ
+        </button>
+        <button type="button" data-fn="sqrt" data-alt-fn="cbrt"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          √x
+        </button>
+        <button type="button" data-insert="÷"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 active:scale-95 transition">
+          ÷
+        </button>
+
+        <!-- Row 3 -->
+        <button type="button" data-insert="!"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          x!
+        </button>
+        <button type="button" data-fn="abs" data-alt-fn="inv"
+          class="calc-btn sci-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          |x|
+        </button>
+        <button type="button" data-insert="7"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          7
+        </button>
+        <button type="button" data-insert="8"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          8
+        </button>
+        <button type="button" data-insert="9"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          9
+        </button>
+        <button type="button" data-insert="π"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          π
+        </button>
+        <button type="button" data-insert="×"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 active:scale-95 transition">
+          ×
+        </button>
+
+        <!-- Row 4 -->
+        <button type="button" data-insert="e"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          e
+        </button>
+        <button type="button" data-insert="E"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition" title="지수 표기 (×10^)">
+          EXP
+        </button>
+        <button type="button" data-insert="4"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          4
+        </button>
+        <button type="button" data-insert="5"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          5
+        </button>
+        <button type="button" data-insert="6"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          6
+        </button>
+        <button type="button" data-insert="Ans"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          Ans
+        </button>
+        <button type="button" data-insert="−"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 active:scale-95 transition">
+          −
+        </button>
+
+        <!-- Row 5 -->
+        <button type="button" data-action="negate"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          +/−
+        </button>
+        <button type="button" data-action="rand"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition" title="0~1 사이 난수 생성">
+          Rand
+        </button>
+        <button type="button" data-insert="1"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          1
+        </button>
+        <button type="button" data-insert="2"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          2
+        </button>
+        <button type="button" data-insert="3"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          3
+        </button>
+        <button type="button" data-insert="0"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          0
+        </button>
+        <button type="button" data-insert="+"
+          class="calc-btn py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/25 active:scale-95 transition">
+          +
+        </button>
+
+        <!-- Row 6: 소수점 및 실행(=) 버튼 -->
+        <button type="button" data-insert="."
+          class="calc-btn col-span-2 sm:col-span-3 py-3 sm:py-3.5 rounded-xl font-mono text-base sm:text-lg font-bold bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200/70 dark:border-slate-700/70 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition shadow-sm">
+          .
+        </button>
+        <button type="button" data-action="equals"
+          class="calc-btn col-span-3 sm:col-span-4 py-3 sm:py-3.5 rounded-xl font-mono text-lg sm:text-xl font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 active:scale-95 transition">
+          =
+        </button>
+      </div>
+
+      <!-- 하단 키보드 단축키 힌트 -->
+      <footer class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+        <span>키보드 입력 지원: 숫자, 연산자, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Enter</kbd>, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Backspace</kbd>, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono">Esc</kbd></span>
+        <span class="hidden sm:inline">수식 클릭 시 재사용 가능</span>
+      </footer>
+    </section>
+
+    <!-- 오른쪽/모달: 계산 기록 (History) 패널 -->
+    <aside id="history-panel" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm hidden lg:static lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:flex lg:w-80 xl:w-96 lg:border-l border-slate-200/80 dark:border-slate-800 flex-col justify-end lg:justify-start">
+      <div class="bg-white dark:bg-slate-900 w-full h-[70vh] lg:h-full rounded-t-3xl lg:rounded-none p-5 flex flex-col shadow-2xl lg:shadow-none">
+        
+        <!-- 히스토리 헤더 -->
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h2 class="font-bold text-sm">계산 기록</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="clear-history-btn" type="button"
+              class="text-xs px-2.5 py-1 rounded-lg text-rose-500 hover:bg-rose-500/10 font-medium transition active:scale-95">
+              전체 삭제
+            </button>
+            <button id="close-history-btn" type="button"
+              class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- 히스토리 목록 -->
+        <div id="history-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+          <!-- 빈 상태 안내 -->
+          <div id="history-empty" class="h-full flex flex-col items-center justify-center text-center text-slate-400 dark:text-slate-500 py-10">
+            <svg class="w-10 h-10 mb-2 opacity-40" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <p class="text-xs font-medium">아직 계산 기록이 없습니다.</p>
+            <p class="text-[11px] mt-1 opacity-75">계산을 실행하면 이곳에 저장됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * 공학용 계산기 애플리케이션 상태 및 수학 엔진
+     */
+    (function () {
+      // 상태 변수
+      const state = {
+        expression: '',       // 화면에 표시되고 계산될 수식 문자열
+        lastAnswer: '0',      // 직전 계산 결과 (Ans)
+        isDegree: true,       // true: DEG, false: RAD
+        isSecond: false,      // 2nd(역함수/보조함수) 토글 상태
+        justEvaluated: false, // 방금 '='을 눌러 결과를 도출했는지 여부
+        history: []           // { expr, res, mode } 배열
+      };
+
+      // DOM 요소 캐싱
+      const exprDisplay = document.getElementById('expression-display');
+      const resultDisplay = document.getElementById('result-display');
+      const angleToggleBtn = document.getElementById('angle-toggle');
+      const statusAngle = document.getElementById('status-angle');
+      const status2nd = document.getElementById('status-2nd');
+      const statusAns = document.getElementById('status-ans');
+      const btn2nd = document.getElementById('btn-2nd');
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      const copyBtn = document.getElementById('copy-btn');
+      const keypad = document.getElementById('keypad');
+
+      // 히스토리 관련 DOM
+      const historyPanel = document.getElementById('history-panel');
+      const historyList = document.getElementById('history-list');
+      const historyEmpty = document.getElementById('history-empty');
+      const historyBadge = document.getElementById('history-badge');
+      const mobileHistoryBtn = document.getElementById('mobile-history-btn');
+      const closeHistoryBtn = document.getElementById('close-history-btn');
+      const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+      // 토스트 알림 함수
+      let toastTimer = null;
+      function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        const toastIcon = document.getElementById('toast-icon');
+
+        toastText.textContent = message;
+        toastIcon.textContent = isError ? '⚠' : '✓';
+        toastIcon.className = isError ? 'text-rose-400' : 'text-emerald-400';
+
+        toast.classList.remove('opacity-0', '-translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', '-translate-y-2');
+        }, 2000);
+      }
+
+      // 함수 버튼 라벨 업데이트 (2nd 모드 반영)
+      const fnLabels = {
+        sin: ['sin', 'sin⁻¹'],
+        cos: ['cos', 'cos⁻¹'],
+        tan: ['tan', 'tan⁻¹'],
+        log: ['log', '10ˣ'],
+        ln: ['ln', 'eˣ'],
+        sqrt: ['√x', '∛x'],
+        abs: ['|x|', '1/x'],
+      };
+
+      function updateKeypadLabels() {
+        document.querySelectorAll('.sci-btn').forEach((btn) => {
+          const fn = btn.dataset.fn;
+          if (fn && fnLabels[fn]) {
+            btn.textContent = state.isSecond ? fnLabels[fn][1] : fnLabels[fn][0];
+          } else if (btn.dataset.insert === '^') {
+            btn.textContent = state.isSecond ? 'x²' : 'xʸ';
+          }
+        });
+
+        if (state.isSecond) {
+          btn2nd.classList.add('bg-amber-500', 'text-white', 'dark:text-slate-950');
+          btn2nd.classList.remove('bg-amber-500/15', 'text-amber-600', 'dark:text-amber-400');
+          status2nd.classList.remove('hidden');
+        } else {
+          btn2nd.classList.remove('bg-amber-500', 'text-white', 'dark:text-slate-950');
+          btn2nd.classList.add('bg-amber-500/15', 'text-amber-600', 'dark:text-amber-400');
+          status2nd.classList.add('hidden');
+        }
+      }
+
+      // 디스플레이 갱신
+      function updateDisplay(previewValue = null) {
+        exprDisplay.innerHTML = state.expression ? escapeHtml(state.expression) : '&nbsp;';
+        exprDisplay.scrollLeft = exprDisplay.scrollWidth;
+
+        if (previewValue !== null) {
+          resultDisplay.textContent = previewValue;
+        } else {
+          resultDisplay.textContent = state.expression || '0';
+        }
+        resultDisplay.scrollLeft = resultDisplay.scrollWidth;
+        statusAns.textContent = `Ans = ${state.lastAnswer}`;
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      // 팩토리얼 계산 함수 (정수 및 감마 근사 방지, 안전한 범위 제한)
+      function factorial(n) {
+        if (n < 0 || !Number.isInteger(n)) {
+          throw new Error('팩토리얼은 0 이상의 정수만 가능합니다.');
+        }
+        if (n > 170) return Infinity;
+        let res = 1;
+        for (let i = 2; i <= n; i++) res *= i;
+        return res;
+      }
+
+      // 부동소수점 오차 보정 및 포맷팅
+      function formatNumber(num) {
+        if (!Number.isFinite(num)) {
+          if (Number.isNaN(num)) throw new Error('수식 오류');
+          return num > 0 ? 'Infinity' : '-Infinity';
+        }
+        // 0에 극도로 가까운 삼각함수 오차 제거 (예: sin(180 deg))
+        if (Math.abs(num) < 1e-14) num = 0;
+
+        // 유효숫자 12자리로 정밀도 정리
+        const clean = Number(num.toPrecision(12));
+        // 너무 크거나 작은 수는 지수 표기법 사용
+        if (Math.abs(clean) >= 1e12 || (Math.abs(clean) > 0 && Math.abs(clean) < 1e-8)) {
+          return clean.toExponential(6).replace(/\.?0+e/, 'e');
+        }
+        return String(clean);
+      }
+
+      // 수식 파싱 및 안전한 계산 실행
+      function evaluateExpression(rawExpr) {
+        if (!rawExpr || !rawExpr.trim()) return '0';
+
+        let expr = rawExpr;
+
+        // 1. 닫히지 않은 괄호 자동 보완
+        const openParens = (expr.match(/\(/g) || []).length;
+        const closeParens = (expr.match(/\)/g) || []).length;
+        if (openParens > closeParens) {
+          expr += ')'.repeat(openParens - closeParens);
+        }
+
+        // 2. 시각적 기호를 JS 연산자로 치환
+        expr = expr
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/\^/g, '**');
+
+        // 3. 백분율(%) 처리: 숫자 뒤의 %는 /100 으로 변환
+        expr = expr.replace(/(\d+(?:\.\d+)?|\))%/g, '($1/100)');
+
+        // 4. 팩토리얼(!) 처리: 피연산자! -> fact(피연산자)
+        // 괄호 묶음 또는 숫자 뒤의 ! 처리
+        while (expr.includes('!')) {
+          const prev = expr;
+          expr = expr.replace(/(\([^()]+\)|\d+(?:\.\d+)?)!/g, 'fact($1)');
+          if (prev === expr) break;
+        }
+
+        // 5. 암시적 곱셈 처리 (예: 2π -> 2*π, 3(4) -> 3*(4), )( -> )*(, 2sin(30) -> 2*sin(30))
+        expr = expr
+          .replace(/(\d|\)|π|e|Ans)(?=\(|π|e|Ans|sin|cos|tan|asin|acos|atan|log|ln|sqrt|cbrt|abs)/g, '$1*')
+          .replace(/(\)|π|e|Ans)(?=\d)/g, '$1*');
+
+        // 6. 상수 치환
+        expr = expr
+          .replace(/\bAns\b/g, `(${state.lastAnswer})`)
+          .replace(/π/g, '(Math.PI)')
+          .replace(/\be\b/g, '(Math.E)');
+
+        // 7. 수학 함수 매핑 (DEG / RAD 분기 포함)
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const toDeg = (rad) => (rad * 180) / Math.PI;
+
+        const scope = {
+          sin: (x) => Math.sin(state.isDegree ? toRad(x) : x),
+          cos: (x) => Math.cos(state.isDegree ? toRad(x) : x),
+          tan: (x) => {
+            if (state.isDegree && Math.abs(x % 180) === 90) {
+              throw new Error('정의되지 않은 값 (tan 90°)');
+            }
+            return Math.tan(state.isDegree ? toRad(x) : x);
+          },
+          asin: (x) => {
+            const res = Math.asin(x);
+            return state.isDegree ? toDeg(res) : res;
+          },
+          acos: (x) => {
+            const res = Math.acos(x);
+            return state.isDegree ? toDeg(res) : res;
+          },
+          atan: (x) => {
+            const res = Math.atan(x);
+            return state.isDegree ? toDeg(res) : res;
+          },
+          log: (x) => Math.log10(x),
+          ln: (x) => Math.log(x),
+          sqrt: (x) => Math.sqrt(x),
+          cbrt: (x) => Math.cbrt(x),
+          abs: (x) => Math.abs(x),
+          fact: (x) => factorial(x),
+        };
+
+        // 허용되지 않은 문자 검증 (보안 및 안정성)
+        const sanitizedCheck = expr
+          .replace(/Math\.(PI|E)/g, '')
+          .replace(/\b(sin|cos|tan|asin|acos|atan|log|ln|sqrt|cbrt|abs|fact)\b/g, '');
+        if (/[^0-9+\-*/().\sEe]/.test(sanitizedCheck)) {
+          throw new Error('잘못된 수식 형식입니다.');
+        }
+
+        // 스코프 바인딩 실행
+        const fnKeys = Object.keys(scope);
+        const fnVals = Object.values(scope);
+        const evaluator = new Function(...fnKeys, `"use strict"; return (${expr});`);
+        const rawResult = evaluator(...fnVals);
+
+        return formatNumber(rawResult);
+      }
+
+      // 토큰/문자 삽입 처리
+      function handleInsert(token) {
+        const isOperator = ['+', '−', '×', '÷', '^', '%', '!'].includes(token);
+
+        if (state.justEvaluated) {
+          if (isOperator) {
+            // 방금 계산을 마친 상태에서 연산자를 누르면 직전 결과값(Ans)에 이어서 계산
+            state.expression = state.lastAnswer + token;
+          } else {
+            // 숫자나 상수를 누르면 새로운 수식 시작
+            state.expression = token;
+          }
+          state.justEvaluated = false;
+        } else {
+          // 2nd 모드에서 x^2 버튼 처리
+          if (token === '^' && state.isSecond) {
+            state.expression += '^2';
+          } else {
+            state.expression += token;
+          }
+        }
+
+        updateDisplay();
+      }
+
+      // 함수 삽입 처리
+      function handleFunction(primaryFn, altFn) {
+        const fn = state.isSecond && altFn ? altFn : primaryFn;
+
+        if (state.justEvaluated) {
+          state.expression = '';
+          state.justEvaluated = false;
+        }
+
+        if (fn === 'pow10') {
+          state.expression += '10^(';
+        } else if (fn === 'exp') {
+          state.expression += 'e^(';
+        } else if (fn === 'inv') {
+          state.expression += '1÷(';
+        } else {
+          state.expression += `${fn}(`;
+        }
+
+        // 2nd 모드는 1회성으로 자동 해제하여 직관적 사용성 제공
+        if (state.isSecond) {
+          state.isSecond = false;
+          updateKeypadLabels();
+        }
+
+        updateDisplay();
+      }
+
+      // 특수 액션 처리 (AC, DEL, =, +/-, Rand, 2nd)
+      function handleAction(action) {
+        switch (action) {
+          case '2nd':
+            state.isSecond = !state.isSecond;
+            updateKeypadLabels();
+            break;
+
+          case 'ac':
+            state.expression = '';
+            state.justEvaluated = false;
+            updateDisplay('0');
+            break;
+
+          case 'del':
+            if (state.justEvaluated) {
+              state.expression = '';
+              state.justEvaluated = false;
+              updateDisplay('0');
+              return;
+            }
+            // 함수명 통째로 삭제 지원 (예: 'sin(', 'asin(', 'Ans')
+            const tokenMatch = state.expression.match(/(asin\(|acos\(|atan\(|sqrt\(|cbrt\(|sin\(|cos\(|tan\(|log\(|ln\(|abs\(|Ans)$/);
+            if (tokenMatch) {
+              state.expression = state.expression.slice(0, -tokenMatch[0].length);
+            } else {
+              state.expression = state.expression.slice(0, -1);
+            }
+            updateDisplay();
+            break;
+
+          case 'negate':
+            if (state.justEvaluated) {
+              state.expression = state.lastAnswer.startsWith('-')
+                ? state.lastAnswer.slice(1)
+                : '-' + state.lastAnswer;
+              state.justEvaluated = false;
+            } else if (state.expression.startsWith('-')) {
+              state.expression = state.expression.slice(1);
+            } else if (state.expression) {
+              state.expression = '-(' + state.expression + ')';
+            } else {
+              state.expression = '-';
+            }
+            updateDisplay();
+            break;
+
+          case 'rand':
+            const randStr = Number(Math.random().toFixed(6)).toString();
+            if (state.justEvaluated) {
+              state.expression = randStr;
+              state.justEvaluated = false;
+            } else {
+              state.expression += randStr;
+            }
+            updateDisplay();
+            break;
+
+          case 'equals':
+            if (!state.expression) return;
+            try {
+              const result = evaluateExpression(state.expression);
+              const completedExpr = state.expression;
+
+              state.lastAnswer = result;
+              state.justEvaluated = true;
+
+              // 히스토리 추가
+              addHistory(completedExpr, result, state.isDegree ? 'DEG' : 'RAD');
+
+              exprDisplay.textContent = `${completedExpr} =`;
+              resultDisplay.textContent = result;
+              statusAns.textContent = `Ans = ${state.lastAnswer}`;
+            } catch (err) {
+              showToast(err.message || '올바르지 않은 수식입니다.', true);
+            }
+            break;
+        }
+      }
+
+      // 히스토리 관리
+      function addHistory(expr, res, mode) {
+        state.history.unshift({ expr, res, mode });
+        if (state.history.length > 50) state.history.pop();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (state.history.length === 0) {
+          historyEmpty.classList.remove('hidden');
+          historyBadge.classList.add('hidden');
+          // 기존 항목 제거
+          Array.from(historyList.children).forEach((child) => {
+            if (child.id !== 'history-empty') child.remove();
+          });
+          return;
+        }
+
+        historyEmpty.classList.add('hidden');
+        historyBadge.classList.remove('hidden');
+
+        // 목록 재구성
+        Array.from(historyList.children).forEach((child) => {
+          if (child.id !== 'history-empty') child.remove();
+        });
+
+        state.history.forEach((item) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className =
+            'w-full text-right p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 hover:bg-indigo-50 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 transition flex flex-col gap-1 group active:scale-[0.99]';
+          card.innerHTML = `
+            <div class="w-full flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">
+              <span class="px-1.5 py-0.2 rounded bg-slate-200/70 dark:bg-slate-700/70 font-mono text-[10px]">${item.mode}</span>
+              <span class="truncate font-mono ml-2 group-hover:text-indigo-500 transition">${escapeHtml(item.expr)} =</span>
+            </div>
+            <div class="w-full font-mono text-base font-bold text-slate-800 dark:text-slate-100 truncate">
+              ${escapeHtml(item.res)}
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            state.expression = item.res;
+            state.justEvaluated = false;
+            updateDisplay();
+            // 모바일 모달 닫기
+            historyPanel.classList.add('hidden');
+            showToast('결과값을 불러왔습니다');
+          });
+          historyList.appendChild(card);
+        });
+      }
+
+      // 이벤트 바인딩: 키패드 클릭
+      keypad.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+
+        if (btn.dataset.action) {
+          handleAction(btn.dataset.action);
+        } else if (btn.dataset.fn) {
+          handleFunction(btn.dataset.fn, btn.dataset.altFn);
+        } else if (btn.dataset.insert) {
+          handleInsert(btn.dataset.insert);
+        }
+      });
+
+      // DEG / RAD 전환
+      angleToggleBtn.addEventListener('click', () => {
+        state.isDegree = !state.isDegree;
+        const label = state.isDegree ? 'DEG' : 'RAD';
+        angleToggleBtn.textContent = label;
+        statusAngle.textContent = label;
+        showToast(`각도 모드: ${state.isDegree ? '도 (DEG)' : '라디안 (RAD)'}`);
+      });
+
+      // 다크 / 라이트 테마 전환
+      themeToggleBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // 결과 복사 (iFrame 호환 execCommand 사용)
+      copyBtn.addEventListener('click', () => {
+        const textToCopy = resultDisplay.textContent.trim();
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(`"${textToCopy}" 복사됨`);
+        } catch (err) {
+          showToast('복사에 실패했습니다', true);
+        }
+        document.body.removeChild(textarea);
+      });
+
+      // 모바일 히스토리 모달 토글
+      mobileHistoryBtn.addEventListener('click', () => {
+        historyPanel.classList.remove('hidden');
+      });
+      closeHistoryBtn.addEventListener('click', () => {
+        historyPanel.classList.add('hidden');
+      });
+      historyPanel.addEventListener('click', (e) => {
+        if (e.target === historyPanel) {
+          historyPanel.classList.add('hidden');
+        }
+      });
+      clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        renderHistory();
+        showToast('계산 기록이 삭제되었습니다');
+      });
+
+      // 키보드 입력 지원
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const key = e.key;
+        if (/^[0-9.()!%^]$/.test(key)) {
+          e.preventDefault();
+          handleInsert(key);
+        } else if (key === '+') {
+          e.preventDefault();
+          handleInsert('+');
+        } else if (key === '-') {
+          e.preventDefault();
+          handleInsert('−');
+        } else if (key === '*') {
+          e.preventDefault();
+          handleInsert('×');
+        } else if (key === '/') {
+          e.preventDefault();
+          handleInsert('÷');
+        } else if (key === 'Enter' || key === '=') {
+          e.preventDefault();
+          handleAction('equals');
+        } else if (key === 'Backspace') {
+          e.preventDefault();
+          handleAction('del');
+        } else if (key === 'Escape') {
+          e.preventDefault();
+          handleAction('ac');
+        }
+      });
+
+      // 초기 렌더링
+      updateDisplay('0');
+    })();
+  </script>
+</body>
+</html>
