@@ -1,1 +1,38 @@
-https://github.com/jiminxchris/AX1202/blob/main/writing-block.md
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>민원처리 현황 시각화 개선 기획서</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f8fafc;color:#334155;font:16px/1.85 Pretendard,'Malgun Gothic',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}header{position:sticky;top:0;z-index:10;background:#ffffffed;border-bottom:1px solid #e2e8f0;backdrop-filter:blur(12px)}nav{max-width:1200px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{font-weight:800;color:#0f172a;text-decoration:none;display:flex;align-items:center;gap:10px}.logo{background:#0f172a;color:white;padding:4px 10px;border-radius:9px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{display:inline-block;border:1px solid #e2e8f0;border-radius:9px;background:white;color:#334155;padding:7px 12px;font:inherit;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer}.btn:hover{background:#eef2ff;color:#4338ca}.primary{background:#4f46e5;color:white;border-color:#4f46e5}.layout{max-width:1200px;margin:36px auto;display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;padding:0 20px}aside{align-self:start;position:sticky;top:90px;background:white;border:1px solid #e2e8f0;border-radius:16px;padding:18px}aside strong{color:#0f172a}aside a{display:block;color:#64748b;text-decoration:none;font-size:13px;padding:7px 0}aside a:hover{color:#4f46e5}article{background:white;border:1px solid #e2e8f0;border-radius:22px;padding:clamp(20px,4vw,48px);min-width:0;box-shadow:0 8px 30px #0f172a08}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;color:#4f46e5}h1{font-size:clamp(25px,3.5vw,36px);color:#0f172a;line-height:1.35;letter-spacing:-.04em;margin:12px 0 24px}h2{font-size:23px;color:#3730a3;border-bottom:2px solid #e0e7ff;padding-bottom:10px;margin:38px 0 16px}h3{font-size:18px;color:#0f172a;margin:25px 0 10px}p,ul{margin:12px 0 18px}ul{padding-left:24px}.table-wrap{overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px;margin:18px 0 24px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0;min-width:85px}th{background:#eef2ff;color:#312e81}tbody tr:nth-child(even){background:#f8fafc}tr:last-child td{border-bottom:0}hr{border:0;border-top:1px solid #e2e8f0;margin:30px 0}footer{text-align:center;font-size:13px;color:#64748b;padding:24px}.error{color:#991b1b}a:focus-visible,button:focus-visible{outline:3px solid #6366f1;outline-offset:3px}@media(max-width:850px){.layout{grid-template-columns:1fr;margin:18px auto}aside{position:static}aside a{display:inline-block;margin-right:12px}table{min-width:460px}}@media print{header,aside,footer{display:none}.layout{display:block;margin:0;padding:0}article{border:0;box-shadow:none;padding:0}body{background:white}h2,h3{break-after:avoid}tr{break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0}}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="./index.html"><span class="logo">AX</span> 포트폴리오 홈</a><div class="actions"><a class="btn" href="https://github.com/jiminxchris/AX1202/blob/main/writing-block.md">MD 원본 보기</a><button class="btn primary" onclick="window.print()">인쇄 / PDF 저장</button></div></nav></header>
+<main class="layout"><aside><strong>문서 목차</strong><div id="toc"></div></aside><article><div class="eyebrow">PROJECT 01 · PLANNING DOCUMENT</div><div id="document" aria-live="polite">기획서를 불러오는 중입니다.</div></article></main>
+<footer>AX · 프로젝트 산출물 아카이브</footer>
+<noscript>문서를 표시하려면 JavaScript를 활성화하거나 <a href="https://github.com/jiminxchris/AX1202/blob/main/writing-block.md">마크다운 원본</a>을 열어 주세요.</noscript>
+<script>
+'use strict';
+const doc=document.getElementById('document'),toc=document.getElementById('toc');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+function render(md){
+ const lines=md.replace(/^\uFEFF/,'').split(/\r?\n/);let i=0,html=[],sections=[];
+ const cells=s=>s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(c=>inline(c.trim()));
+ while(i<lines.length){const line=lines[i].trim();if(!line){i++;continue;}
+ const h=line.match(/^(#{1,6})\s+(.+)$/);
+ if(h){const level=h[1].length,id='section-'+i;html.push(`<h${level} id="${id}">${inline(h[2])}</h${level}>`);if(level===2)sections.push([id,h[2]]);i++;continue;}
+ if(line.startsWith('|')&&/^\|[\s:|\-]+\|$/.test((lines[i+1]||'').trim())){html.push('<div class="table-wrap"><table><thead><tr>'+cells(line).map(c=>`<th scope="col">${c}</th>`).join('')+'</tr></thead><tbody>');i+=2;while(i<lines.length&&lines[i].trim().startsWith('|'))html.push('<tr>'+cells(lines[i++]).map(c=>`<td>${c}</td>`).join('')+'</tr>');html.push('</tbody></table></div>');continue;}
+ if(/^[-*] /.test(line)){html.push('<ul>');while(i<lines.length&&/^[-*] /.test(lines[i].trim()))html.push('<li>'+inline(lines[i++].trim().slice(2))+'</li>');html.push('</ul>');continue;}
+ if(/^---+$/.test(line)){html.push('<hr>');i++;continue;}
+ html.push('<p>'+inline(line)+'</p>');i++;
+ }
+ doc.innerHTML=html.join('\n');toc.replaceChildren();for(const [id,label] of sections){const a=document.createElement('a');a.href='#'+id;a.textContent=label;toc.append(a);}
+}
+async function load(){const urls=['./writing-block.md','https://raw.githubusercontent.com/jiminxchris/AX1202/main/writing-block.md'];for(const url of urls){try{const response=await fetch(url,{cache:'no-store'});if(!response.ok)continue;const md=await response.text();if(!/^\s*#\s/m.test(md))continue;render(md);return;}catch(e){}}
+ doc.innerHTML='<h1>민원처리 현황 시각화 개선 기획서</h1><p class="error">기획서 파일을 불러오지 못했습니다. 저장소에 writing-block.md 파일이 있는지 확인해 주세요.</p><p><a class="btn" href="https://github.com/jiminxchris/AX1202/blob/main/writing-block.md">원본 문서 열기</a></p><button class="btn" onclick="load()">다시 불러오기</button>';}
+load();
+</script>
+</body></html>
