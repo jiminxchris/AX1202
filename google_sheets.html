@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>실시간 데이터 현황 대시보드</title>
+  <title>실시간 운영 현황 대시보드</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- D3.js v7 for Interactive Responsive Charts -->
+  <!-- D3.js v7 -->
   <script src="https://d3js.org/d3.v7.min.js"></script>
-  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -20,15 +20,6 @@
         extend: {
           fontFamily: {
             sans: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
           }
         }
       }
@@ -43,7 +34,6 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    /* Custom scrollbar for table */
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -58,15 +48,13 @@
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
       background: rgba(148, 163, 184, 0.7);
     }
-    /* Row update highlight animation */
     @keyframes rowPulse {
-      0% { background-color: rgba(99, 102, 241, 0.22); }
+      0% { background-color: rgba(99, 102, 241, 0.25); }
       100% { background-color: transparent; }
     }
     .row-updated {
       animation: rowPulse 2.5s ease-out forwards;
     }
-    /* D3 Tooltip styling */
     .chart-tooltip {
       position: fixed;
       pointer-events: none;
@@ -102,7 +90,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2">
                 <span id="sync-mode-label" class="font-medium text-indigo-600 dark:text-indigo-400">Google Sheets 연동</span>
                 <span>•</span>
-                <span id="last-updated-text" class="tabular-nums">최근 갱신: 연결 중...</span>
+                <span id="last-updated-text" class="tabular-nums">최근 갱신: 데이터 불러오는 중...</span>
               </p>
             </div>
           </div>
@@ -128,9 +116,7 @@
               <span id="countdown-seconds" class="font-bold text-indigo-600 dark:text-indigo-400">30</span>초 후 갱신
             </span>
             <button id="toggle-autorefresh-btn" type="button" title="자동 갱신 일시정지/재개" class="ml-1 p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
-              <!-- Pause Icon -->
               <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-              <!-- Play Icon -->
               <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
             </button>
           </div>
@@ -143,7 +129,7 @@
             <span>지금 갱신</span>
           </button>
 
-          <!-- Data Source / Fast Sync Settings Button -->
+          <!-- Data Source Settings Button -->
           <button id="open-source-modal-btn" type="button" title="시트 주소 및 초고속 동기화 설정" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition cursor-pointer">
             <svg class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
@@ -176,7 +162,7 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Error / Connection Notice Banner (Hidden unless needed) -->
+    <!-- Error / Connection Notice Banner -->
     <div id="error-banner" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-start gap-3">
         <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -206,20 +192,17 @@
       </div>
     </div>
 
-    <!-- Dashboard Active Content (Shown once CSV loads) -->
+    <!-- Dashboard Active Content -->
     <div id="dashboard-content" class="hidden space-y-6">
 
       <!-- Dynamic KPI Summary Cards -->
       <section aria-label="핵심 지표 요약">
-        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Populated dynamically based on CSV schema -->
-        </div>
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
 
       <!-- Interactive Filter & Search Control Bar -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <!-- Global Search Input -->
           <div class="relative flex-1 max-w-md">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -230,21 +213,15 @@
             </button>
           </div>
 
-          <!-- Dynamic Category Filters & Reset -->
           <div class="flex flex-wrap items-center gap-2">
-            <div id="dynamic-filters" class="flex flex-wrap items-center gap-2">
-              <!-- Category dropdown filters injected dynamically -->
-            </div>
+            <div id="dynamic-filters" class="flex flex-wrap items-center gap-2"></div>
             <button id="reset-filters-btn" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition cursor-pointer">
               필터 초기화
             </button>
           </div>
         </div>
 
-        <!-- Quick Category Pills (if a primary category column exists) -->
-        <div id="category-pills-container" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
-          <!-- Quick filter pills injected here -->
-        </div>
+        <div id="category-pills-container" class="hidden mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1"></div>
       </section>
 
       <!-- Interactive Visualizations Section -->
@@ -282,7 +259,7 @@
         </div>
       </section>
 
-      <!-- Real-time Data Table & Mobile Card View -->
+      <!-- Real-time Data Table -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
@@ -303,27 +280,20 @@
           </div>
         </div>
 
-        <!-- Desktop / Tablet Responsive Table -->
         <div class="overflow-x-auto custom-scrollbar">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr id="table-head-row" class="bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
-                <!-- Dynamic sortable headers -->
-              </tr>
+              <tr id="table-head-row" class="bg-slate-50/90 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider"></tr>
             </thead>
-            <tbody id="table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-              <!-- Dynamic rows -->
-            </tbody>
+            <tbody id="table-body" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm"></tbody>
           </table>
         </div>
 
-        <!-- Empty Search State -->
         <div id="empty-table-state" class="hidden py-12 px-4 text-center">
           <p class="text-sm font-medium text-slate-600 dark:text-slate-300">조건에 일치하는 데이터가 없습니다.</p>
           <p class="text-xs text-slate-400 mt-1">검색어나 필터 조건을 변경해 보세요.</p>
         </div>
 
-        <!-- Pagination Footer -->
         <div class="px-4 sm:px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <div id="pagination-info" class="tabular-nums">전체 0건 중 0-0 표시</div>
           <div class="flex items-center gap-1.5">
@@ -340,7 +310,7 @@
     </div>
   </main>
 
-  <!-- Row Detail Modal (Click any row to inspect full details) -->
+  <!-- Row Detail Modal -->
   <div id="row-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -394,26 +364,19 @@
     </div>
   </div>
 
-  <!-- Floating Tooltip for D3 Charts -->
+  <!-- Floating Tooltip -->
   <div id="chart-tooltip" class="chart-tooltip opacity-0 bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs rounded-xl px-3 py-2 shadow-lg border border-slate-700"></div>
 
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    /**
-     * Real-time Google Sheets CSV Dashboard
-     * - Supports both instant Google Visualization API (/gviz/tq?tqx=out:csv) and published CSV links
-     * - Automatically converts standard Google Sheets share URLs into zero-delay CSV endpoints
-     * - Automatically fetches and parses CSV every 30 seconds with strong cache-busting
-     */
-
     const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTp61trgXBtJjoq4UDvvojnpRJ4d1vXEsz9B4WnrD6idBtfNLhKXnszzW5siWBBCYPM9vNBegN_X70t/pub?output=csv';
     const STORAGE_KEY_URL = 'dashboard-custom-sheet-url';
     const REFRESH_INTERVAL_SEC = 30;
-    const RING_CIRCUMFERENCE = 56.55; // 2 * PI * 9
+    const RING_CIRCUMFERENCE = 56.55;
 
-    // Safe storage helpers for sandboxed preview iframes
+    // Safe localStorage wrapper (prevents SecurityError in sandboxed iframes)
     const safeStorage = {
       get(key) {
         try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -426,14 +389,11 @@
       }
     };
 
-    /**
-     * Convert any Google Sheets share URL (/d/{SHEET_ID}/edit...) into an instant zero-cache CSV endpoint (/gviz/tq?tqx=out:csv)
-     */
+    // Convert standard Google Sheets share URL (/d/{SHEET_ID}/edit...) into fast /gviz/tq CSV endpoint
     function normalizeGoogleSheetUrl(rawUrl) {
       const trimmed = (rawUrl || '').trim();
       if (!trimmed) return DEFAULT_CSV_URL;
 
-      // Match standard Google Sheets URL: /spreadsheets/d/{ID}/... (excluding /d/e/ published links)
       const standardMatch = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]{20,})(?:\/|$|\?|#)/);
       if (standardMatch && standardMatch[1] !== 'e') {
         const sheetId = standardMatch[1];
@@ -444,14 +404,1166 @@
       return trimmed;
     }
 
-    // Application State
     const state = {
       sourceUrl: normalizeGoogleSheetUrl(safeStorage.get(STORAGE_KEY_URL) || DEFAULT_CSV_URL),
       headers: [],
       rows: [],
       filteredRows: [],
-// ... existing code ... -->
-      // Data Source Settings Modal Handlers
+      schema: {
+        numericCols: [],
+        categoryCols: [],
+        dateCols: [],
+        primaryCategoryCol: null,
+        primaryLabelCol: null,
+      },
+      filters: {
+        search: '',
+        columns: {},
+      },
+      sort: {
+        col: null,
+        dir: 'asc',
+      },
+      pagination: {
+        page: 1,
+        pageSize: 30,
+      },
+      chart: {
+        dimensionCol: null,
+        metricCol: '__COUNT__',
+        type: 'bar',
+        donutCol: null,
+      },
+      autoRefresh: true,
+      secondsLeft: REFRESH_INTERVAL_SEC,
+      timerId: null,
+      isFetching: false,
+      lastCsvHash: null,
+      previousRowSignatures: new Set(),
+      updatedRowIndices: new Set(),
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      liveStatusBadge: $('live-status-badge'),
+      liveDot: $('live-dot'),
+      liveStatusText: $('live-status-text'),
+      syncModeLabel: $('sync-mode-label'),
+      lastUpdatedText: $('last-updated-text'),
+      countdownSeconds: $('countdown-seconds'),
+      countdownRing: $('countdown-ring'),
+      topProgressBar: $('top-progress-bar'),
+      toggleAutoRefreshBtn: $('toggle-autorefresh-btn'),
+      iconPause: $('icon-pause'),
+      iconPlay: $('icon-play'),
+      manualRefreshBtn: $('manual-refresh-btn'),
+      refreshSpinner: $('refresh-spinner'),
+      exportCsvBtn: $('export-csv-btn'),
+      errorBanner: $('error-banner'),
+      errorTitle: $('error-title'),
+      errorMessage: $('error-message'),
+      retryFetchBtn: $('retry-fetch-btn'),
+      loadingSkeleton: $('loading-skeleton'),
+      dashboardContent: $('dashboard-content'),
+      kpiGrid: $('kpi-grid'),
+      searchInput: $('search-input'),
+      clearSearchBtn: $('clear-search-btn'),
+      dynamicFilters: $('dynamic-filters'),
+      resetFiltersBtn: $('reset-filters-btn'),
+      categoryPillsContainer: $('category-pills-container'),
+      chartDimensionSelect: $('chart-dimension-select'),
+      chartMetricSelect: $('chart-metric-select'),
+      chartTypeBar: $('chart-type-bar'),
+      chartTypeLine: $('chart-type-line'),
+      mainChartContainer: $('main-chart-container'),
+      donutDimensionSelect: $('donut-dimension-select'),
+      donutChartContainer: $('donut-chart-container'),
+      donutLegend: $('donut-legend'),
+      filteredCountBadge: $('filtered-count-badge'),
+      pageSizeSelect: $('page-size-select'),
+      tableHeadRow: $('table-head-row'),
+      tableBody: $('table-body'),
+      emptyTableState: $('empty-table-state'),
+      paginationInfo: $('pagination-info'),
+      prevPageBtn: $('prev-page-btn'),
+      nextPageBtn: $('next-page-btn'),
+      pageIndicator: $('page-indicator'),
+      rowDetailModal: $('row-detail-modal'),
+      modalBodyContent: $('modal-body-content'),
+      closeModalBtn: $('close-modal-btn'),
+      modalConfirmBtn: $('modal-confirm-btn'),
+      openSourceModalBtn: $('open-source-modal-btn'),
+      sourceSettingsModal: $('source-settings-modal'),
+      closeSourceModalBtn: $('close-source-modal-btn'),
+      sheetUrlInput: $('sheet-url-input'),
+      convertedUrlPreview: $('converted-url-preview'),
+      resetDefaultSourceBtn: $('reset-default-source-btn'),
+      cancelSourceBtn: $('cancel-source-btn'),
+      saveSourceBtn: $('save-source-btn'),
+      tooltip: $('chart-tooltip'),
+      toastContainer: $('toast-container'),
+    };
+
+    function showToast(message, type = 'info') {
+      if (!els.toastContainer) return;
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg border transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      els.toastContainer.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseNumeric(val) {
+      if (val === null || val === undefined || val === '') return NaN;
+      if (typeof val === 'number') return val;
+      const cleaned = String(val).replace(/[,₩$€¥%\s]/g, '').trim();
+      if (!cleaned || !/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+      return Number(cleaned);
+    }
+
+    function formatNumber(num) {
+      if (!Number.isFinite(num)) return '-';
+      if (Math.abs(num) >= 100 && Number.isInteger(num)) {
+        return num.toLocaleString('ko-KR');
+      }
+      return num.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+    }
+
+    function computeHash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    function fetchWithTimeout(url, timeoutMs = 7000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeoutMs);
+      // Simple GET with no custom headers to avoid CORS preflight failures on Google Sheets
+      return fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller.signal,
+      }).finally(() => clearTimeout(id));
+    }
+
+    function updateSyncModeDisplay() {
+      if (!els.syncModeLabel) return;
+      const isGviz = state.sourceUrl.includes('/gviz/tq');
+      if (isGviz) {
+        els.syncModeLabel.textContent = '⚡ 초고속 실시간 동기화 (GViz)';
+        els.syncModeLabel.className = 'font-semibold text-emerald-600 dark:text-emerald-400';
+      } else {
+        els.syncModeLabel.textContent = '웹 게시 CSV (구글 서버 캐시 1~5분 지연 가능)';
+        els.syncModeLabel.className = 'font-medium text-indigo-600 dark:text-indigo-400';
+      }
+    }
+
+    async function fetchLiveCSV(isManual = false) {
+      if (state.isFetching) return;
+      state.isFetching = true;
+      if (els.refreshSpinner) els.refreshSpinner.classList.add('animate-spin');
+      updateSyncModeDisplay();
+
+      const separator = state.sourceUrl.includes('?') ? '&' : '?';
+      const cacheBustedUrl = `${state.sourceUrl}${separator}_t=${Date.now()}`;
+
+      // Direct fetch first (Google Sheets supports CORS natively on simple GET), then CORS proxies
+      const candidates = [
+        cacheBustedUrl,
+        `https://corsproxy.io/?${encodeURIComponent(cacheBustedUrl)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(cacheBustedUrl)}`,
+      ];
+
+      let csvText = null;
+      let lastError = null;
+
+      for (const targetUrl of candidates) {
+        try {
+          const response = await fetchWithTimeout(targetUrl, 7000);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const text = await response.text();
+          if (text && text.trim().length > 0 && !text.trim().startsWith('<!DOCTYPE html')) {
+            csvText = text;
+            break;
+          }
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      state.isFetching = false;
+      if (els.refreshSpinner) els.refreshSpinner.classList.remove('animate-spin');
+
+      if (!csvText) {
+        setConnectionStatus(false);
+        if (els.lastUpdatedText) {
+          els.lastUpdatedText.textContent = `연결 실패 (${new Date().toLocaleTimeString('ko-KR')})`;
+        }
+        if (els.errorBanner) {
+          els.errorTitle.textContent = 'Google Sheets 데이터를 불러오지 못했습니다';
+          els.errorMessage.textContent = '시트가 비공개 상태이거나 네트워크가 불안정합니다. [시트 연결 설정]에서 공유 링크를 확인해 주세요.';
+          els.errorBanner.classList.remove('hidden');
+        }
+        if (isManual) showToast('데이터 갱신에 실패했습니다. 네트워크나 시트 공개 상태를 확인하세요.', 'warning');
+        return;
+      }
+
+      if (els.errorBanner) els.errorBanner.classList.add('hidden');
+      setConnectionStatus(true);
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ko-KR', { hour12: false });
+      if (els.lastUpdatedText) els.lastUpdatedText.textContent = `최근 갱신: ${timeStr}`;
+
+      const newHash = computeHash(csvText);
+      const hasDataChanged = state.lastCsvHash !== null && state.lastCsvHash !== newHash;
+      state.lastCsvHash = newHash;
+
+      try {
+        processCSVData(csvText, hasDataChanged);
+      } catch (parseErr) {
+        console.error('CSV Parse Error:', parseErr);
+        if (els.errorBanner) {
+          els.errorTitle.textContent = '데이터 형식 오류';
+          els.errorMessage.textContent = '불러온 CSV 데이터를 해석하는 중 오류가 발생했습니다.';
+          els.errorBanner.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (hasDataChanged) {
+        showToast(`새로운 데이터가 감지되어 반영되었습니다 (${timeStr})`, 'success');
+      } else if (isManual) {
+        showToast('최신 데이터로 동기화되었습니다.', 'info');
+      }
+    }
+
+    function setConnectionStatus(isConnected) {
+      if (!els.liveStatusBadge) return;
+      if (isConnected) {
+        els.liveStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+        els.liveDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+        els.liveStatusText.textContent = state.autoRefresh ? 'LIVE' : 'PAUSED';
+      } else {
+        els.liveStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800';
+        els.liveDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        els.liveStatusText.textContent = 'RETRYING';
+      }
+    }
+
+    function processCSVData(csvText, highlightChanges = false) {
+      const cleanCsv = csvText.replace(/^\uFEFF/, '').trim();
+      const rawParsed = d3.csvParse(cleanCsv);
+      const headers = rawParsed.columns.filter((h) => h && h.trim() !== '');
+
+      const rows = rawParsed
+        .filter((row) => headers.some((h) => row[h] !== undefined && String(row[h]).trim() !== ''))
+        .map((row, idx) => {
+          const cleanRow = { __index: idx };
+          headers.forEach((h) => {
+            cleanRow[h] = row[h] !== undefined ? String(row[h]).trim() : '';
+          });
+          return cleanRow;
+        });
+
+      const currentSignatures = new Set();
+      const updatedIndices = new Set();
+
+      rows.forEach((row, idx) => {
+        const sig = headers.map((h) => row[h]).join('||');
+        currentSignatures.add(sig);
+        if (highlightChanges && state.previousRowSignatures.size > 0 && !state.previousRowSignatures.has(sig)) {
+          updatedIndices.add(idx);
+        }
+      });
+
+      state.previousRowSignatures = currentSignatures;
+      state.updatedRowIndices = updatedIndices;
+      state.headers = headers;
+      state.rows = rows;
+
+      analyzeSchema();
+
+      if (els.loadingSkeleton) els.loadingSkeleton.classList.add('hidden');
+      if (els.dashboardContent) els.dashboardContent.classList.remove('hidden');
+
+      buildFilterControls();
+      buildChartControls();
+      applyFiltersAndRender();
+    }
+
+    function analyzeSchema() {
+      const { headers, rows } = state;
+      const numericCols = [];
+      const categoryCols = [];
+      const dateCols = [];
+
+      headers.forEach((col) => {
+        const nonEmpty = rows.map((r) => r[col]).filter((v) => v !== '');
+        if (nonEmpty.length === 0) return;
+
+        const numericCount = nonEmpty.filter((v) => !Number.isNaN(parseNumeric(v))).length;
+        const isNumeric = numericCount / nonEmpty.length >= 0.75;
+
+        const isDateCol = !isNumeric && (
+          /날짜|일자|일시|시간|date|time|created|updated|년|월/i.test(col) ||
+          nonEmpty.filter((v) => /^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}/.test(v)).length / nonEmpty.length >= 0.7
+        );
+
+        const uniqueValues = new Set(nonEmpty);
+        const isCategory = !isNumeric && !isDateCol && uniqueValues.size >= 2 && uniqueValues.size <= Math.max(25, rows.length * 0.6);
+
+        if (isNumeric) numericCols.push(col);
+        if (isDateCol) dateCols.push(col);
+        if (isCategory) categoryCols.push(col);
+      });
+
+      const statusPriority = categoryCols.find((c) => /상태|구분|유형|분류|등급|지역|지점|발전소|부서|카테고리|status|type|category|group/i.test(c));
+      const primaryCategoryCol = statusPriority || categoryCols[0] || null;
+      const primaryLabelCol = headers.find((h) => !numericCols.includes(h)) || headers[0];
+
+      state.schema = {
+        numericCols,
+        categoryCols,
+        dateCols,
+        primaryCategoryCol,
+        primaryLabelCol,
+      };
+    }
+
+    function renderKPICards() {
+      const { rows, filteredRows, schema } = state;
+      const dataset = filteredRows;
+      const cards = [];
+
+      const totalCount = dataset.length;
+      const allCount = rows.length;
+      const filterRatio = allCount > 0 ? Math.round((totalCount / allCount) * 100) : 100;
+      cards.push({
+        label: '총 데이터 건수',
+        value: `${totalCount.toLocaleString('ko-KR')}건`,
+        sub: totalCount === allCount ? '전체 실시간 레코드' : `전체 ${allCount.toLocaleString('ko-KR')}건 중 ${filterRatio}% 표시`,
+        accent: 'indigo',
+        icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />`
+      });
+
+      if (schema.numericCols.length > 0) {
+        const col1 = schema.numericCols[0];
+        const vals1 = dataset.map((r) => parseNumeric(r[col1])).filter((n) => !Number.isNaN(n));
+        const sum1 = d3.sum(vals1);
+        const avg1 = vals1.length ? d3.mean(vals1) : 0;
+
+        cards.push({
+          label: `${col1} 합계`,
+          value: formatNumber(sum1),
+          sub: `평균 ${formatNumber(avg1)} (${vals1.length}건 기준)`,
+          accent: 'emerald',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />`
+        });
+
+        if (schema.numericCols.length > 1) {
+          const col2 = schema.numericCols[1];
+          const vals2 = dataset.map((r) => parseNumeric(r[col2])).filter((n) => !Number.isNaN(n));
+          const sum2 = d3.sum(vals2);
+          const max2 = vals2.length ? d3.max(vals2) : 0;
+
+          cards.push({
+            label: `${col2} 합계`,
+            value: formatNumber(sum2),
+            sub: `최대값 ${formatNumber(max2)}`,
+            accent: 'sky',
+            icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />`
+          });
+        } else {
+          const max1 = vals1.length ? d3.max(vals1) : 0;
+          const min1 = vals1.length ? d3.min(vals1) : 0;
+          cards.push({
+            label: `${col1} 최고치`,
+            value: formatNumber(max1),
+            sub: `최소값 ${formatNumber(min1)}`,
+            accent: 'sky',
+            icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />`
+          });
+        }
+      }
+
+      if (schema.primaryCategoryCol) {
+        const catCol = schema.primaryCategoryCol;
+        const counts = d3.rollup(dataset, (v) => v.length, (d) => d[catCol] || '미지정');
+        const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+        const topCat = sorted[0] ? sorted[0][0] : '-';
+        const topCount = sorted[0] ? sorted[0][1] : 0;
+        const pct = totalCount > 0 ? Math.round((topCount / totalCount) * 100) : 0;
+
+        cards.push({
+          label: `최다 ${catCol}`,
+          value: topCat,
+          sub: `${topCount.toLocaleString('ko-KR')}건 (${pct}%) • 총 ${sorted.length}개 항목`,
+          accent: 'amber',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />`
+        });
+      } else if (cards.length < 4) {
+        cards.push({
+          label: '데이터 열 구성',
+          value: `${state.headers.length}개 항목`,
+          sub: state.headers.slice(0, 3).join(', '),
+          accent: 'amber',
+          icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />`
+        });
+      }
+
+      const accentStyles = {
+        indigo: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400',
+        emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400',
+        sky: 'bg-sky-50 text-sky-600 dark:bg-sky-950/70 dark:text-sky-400',
+        amber: 'bg-amber-50 text-amber-600 dark:bg-amber-950/70 dark:text-amber-400',
+      };
+
+      els.kpiGrid.innerHTML = cards.slice(0, 4).map((c) => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">${escapeHTML(c.label)}</p>
+              <p class="text-2xl font-bold text-slate-900 dark:text-white mt-1.5 tabular-nums truncate" title="${escapeHTML(c.value)}">${escapeHTML(c.value)}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${accentStyles[c.accent]}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${c.icon}</svg>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-3 truncate tabular-nums">${escapeHTML(c.sub)}</p>
+        </div>
+      `).join('');
+    }
+
+    function buildFilterControls() {
+      const { rows, schema } = state;
+      const filterableCols = schema.categoryCols.slice(0, 3);
+
+      els.dynamicFilters.innerHTML = filterableCols.map((col) => {
+        const uniqueVals = Array.from(new Set(rows.map((r) => r[col]).filter(Boolean))).sort();
+        const currentVal = state.filters.columns[col] || '';
+        return `
+          <select data-filter-col="${escapeHTML(col)}" aria-label="${escapeHTML(col)} 필터" class="dynamic-col-filter text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer">
+            <option value="">${escapeHTML(col)}: 전체 (${uniqueVals.length})</option>
+            ${uniqueVals.map((v) => `<option value="${escapeHTML(v)}" ${currentVal === v ? 'selected' : ''}>${escapeHTML(v)}</option>`).join('')}
+          </select>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.dynamic-col-filter').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const col = e.target.getAttribute('data-filter-col');
+          const val = e.target.value;
+          if (val) {
+            state.filters.columns[col] = val;
+          } else {
+            delete state.filters.columns[col];
+          }
+          state.pagination.page = 1;
+          applyFiltersAndRender();
+        });
+      });
+
+      const primaryCat = schema.primaryCategoryCol;
+      if (primaryCat) {
+        const counts = d3.rollup(rows, (v) => v.length, (d) => d[primaryCat] || '기타');
+        const sortedCats = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
+        const activeVal = state.filters.columns[primaryCat] || '';
+
+        els.categoryPillsContainer.classList.remove('hidden');
+        els.categoryPillsContainer.innerHTML = `
+          <span class="text-xs font-semibold text-slate-400 mr-1 shrink-0">${escapeHTML(primaryCat)}:</span>
+          <button type="button" data-pill-val="" class="cat-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${activeVal === '' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+            전체 (${rows.length})
+          </button>
+          ${sortedCats.map(([val, cnt]) => `
+            <button type="button" data-pill-val="${escapeHTML(val)}" class="cat-pill shrink-0 px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${activeVal === val ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+              ${escapeHTML(val)} <span class="opacity-75 tabular-nums">(${cnt})</span>
+            </button>
+          `).join('')}
+        `;
+
+        document.querySelectorAll('.cat-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-pill-val');
+            if (val) {
+              state.filters.columns[primaryCat] = val;
+            } else {
+              delete state.filters.columns[primaryCat];
+            }
+            state.pagination.page = 1;
+            buildFilterControls();
+            applyFiltersAndRender();
+          });
+        });
+      } else {
+        els.categoryPillsContainer.classList.add('hidden');
+      }
+    }
+
+    function buildChartControls() {
+      const { headers, schema } = state;
+      const dimensionCandidates = [...new Set([...schema.categoryCols, ...schema.dateCols, ...headers])];
+
+      if (!state.chart.dimensionCol || !dimensionCandidates.includes(state.chart.dimensionCol)) {
+        state.chart.dimensionCol = schema.dateCols[0] || schema.primaryCategoryCol || schema.primaryLabelCol || headers[0];
+      }
+
+      els.chartDimensionSelect.innerHTML = dimensionCandidates.map((col) => `
+        <option value="${escapeHTML(col)}" ${state.chart.dimensionCol === col ? 'selected' : ''}>기준: ${escapeHTML(col)}</option>
+      `).join('');
+
+      const metricOptions = [
+        { value: '__COUNT__', label: '건수 (Count)' },
+        ...schema.numericCols.map((col) => ({ value: col, label: `${col} (합계)` }))
+      ];
+
+      if (state.chart.metricCol === '__COUNT__' && schema.numericCols.length > 0 && !state._userChangedMetric) {
+        state.chart.metricCol = schema.numericCols[0];
+      }
+
+      els.chartMetricSelect.innerHTML = metricOptions.map((opt) => `
+        <option value="${escapeHTML(opt.value)}" ${state.chart.metricCol === opt.value ? 'selected' : ''}>지표: ${escapeHTML(opt.label)}</option>
+      `).join('');
+
+      const donutCandidates = schema.categoryCols.length > 0 ? schema.categoryCols : dimensionCandidates;
+      if (!state.chart.donutCol || !donutCandidates.includes(state.chart.donutCol)) {
+        state.chart.donutCol = schema.primaryCategoryCol || donutCandidates[0];
+      }
+
+      els.donutDimensionSelect.innerHTML = donutCandidates.map((col) => `
+        <option value="${escapeHTML(col)}" ${state.chart.donutCol === col ? 'selected' : ''}>${escapeHTML(col)}</option>
+      `).join('');
+    }
+
+    function applyFiltersAndRender() {
+      const { rows, headers, filters, sort } = state;
+      const query = filters.search.toLowerCase().trim();
+
+      let result = rows.filter((row) => {
+        for (const [col, targetVal] of Object.entries(filters.columns)) {
+          if (targetVal && row[col] !== targetVal) return false;
+        }
+        if (query) {
+          const match = headers.some((h) => String(row[h]).toLowerCase().includes(query));
+          if (!match) return false;
+        }
+        return true;
+      });
+
+      if (sort.col) {
+        const col = sort.col;
+        const dir = sort.dir === 'asc' ? 1 : -1;
+        result = [...result].sort((a, b) => {
+          const numA = parseNumeric(a[col]);
+          const numB = parseNumeric(b[col]);
+          if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+            return (numA - numB) * dir;
+          }
+          return String(a[col]).localeCompare(String(b[col]), 'ko') * dir;
+        });
+      }
+
+      state.filteredRows = result;
+
+      const hasActiveFilters = Boolean(query) || Object.keys(filters.columns).length > 0;
+      els.resetFiltersBtn.classList.toggle('hidden', !hasActiveFilters);
+      els.clearSearchBtn.classList.toggle('hidden', !query);
+
+      renderKPICards();
+      renderMainChart();
+      renderDonutChart();
+      renderTable();
+    }
+
+    function renderMainChart() {
+      const container = els.mainChartContainer;
+      container.innerHTML = '';
+
+      const { filteredRows, chart, schema } = state;
+      const dimCol = chart.dimensionCol;
+      const metricCol = chart.metricCol;
+
+      if (!dimCol || filteredRows.length === 0) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">표시할 차트 데이터가 없습니다.</div>`;
+        return;
+      }
+
+      const grouped = d3.rollup(
+        filteredRows,
+        (v) => {
+          if (metricCol === '__COUNT__') return v.length;
+          return d3.sum(v, (d) => {
+            const n = parseNumeric(d[metricCol]);
+            return Number.isNaN(n) ? 0 : n;
+          });
+        },
+        (d) => d[dimCol] || '미지정'
+      );
+
+      let data = Array.from(grouped.entries()).map(([key, value]) => ({ key, value }));
+
+      const isDateAxis = schema.dateCols.includes(dimCol);
+      if (isDateAxis) {
+        data.sort((a, b) => a.key.localeCompare(b.key));
+        if (data.length > 30) data = data.slice(-30);
+      } else {
+        data.sort((a, b) => b.value - a.value);
+        if (data.length > 15) data = data.slice(0, 15);
+      }
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(rect.width, 280);
+      const height = Math.max(rect.height, 260);
+      const margin = { top: 18, right: 20, bottom: 48, left: 56 };
+      const innerW = width - margin.left - margin.right;
+      const innerH = height - margin.top - margin.bottom;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const axisColor = isDark ? '#64748b' : '#94a3b8';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
+      const primaryColor = '#6366f1';
+
+      const svg = d3.select(container)
+        .append('svg')
+        .attr('width', width)
+        .attr('height', height)
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .attr('class', 'overflow-visible');
+
+      const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+      const x = d3.scaleBand()
+        .domain(data.map((d) => d.key))
+        .range([0, innerW])
+        .padding(0.32);
+
+      const maxVal = d3.max(data, (d) => d.value) || 10;
+      const y = d3.scaleLinear()
+        .domain([0, maxVal * 1.12])
+        .nice()
+        .range([innerH, 0]);
+
+      g.append('g')
+        .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(() => ''))
+        .call((s) => s.select('.domain').remove())
+        .selectAll('line')
+        .attr('stroke', gridColor)
+        .attr('stroke-dasharray', '3,3');
+
+      g.append('g')
+        .call(d3.axisLeft(y).ticks(5).tickFormat((d) => d3.format('~s')(d)))
+        .call((s) => s.select('.domain').remove())
+        .selectAll('text')
+        .attr('fill', axisColor)
+        .attr('font-size', '11px');
+
+      const xAxis = g.append('g')
+        .attr('transform', `translate(0,${innerH})`)
+        .call(d3.axisBottom(x))
+        .call((s) => s.select('.domain').attr('stroke', gridColor));
+
+      xAxis.selectAll('text')
+        .attr('fill', axisColor)
+        .attr('font-size', '11px')
+        .text((d) => (d.length > 10 ? d.slice(0, 9) + '…' : d))
+        .attr('transform', data.length > 7 ? 'rotate(-25)' : null)
+        .style('text-anchor', data.length > 7 ? 'end' : 'middle');
+
+      const showTip = (event, d) => {
+        const metricLabel = metricCol === '__COUNT__' ? '건수' : metricCol;
+        els.tooltip.innerHTML = `
+          <div class="font-semibold text-indigo-300 mb-0.5">${escapeHTML(d.key)}</div>
+          <div class="tabular-nums">${escapeHTML(metricLabel)}: <span class="font-bold text-white">${formatNumber(d.value)}</span></div>
+        `;
+        els.tooltip.style.opacity = '1';
+        els.tooltip.style.left = `${Math.min(window.innerWidth - 180, event.clientX + 12)}px`;
+        els.tooltip.style.top = `${Math.max(10, event.clientY - 40)}px`;
+      };
+      const hideTip = () => { els.tooltip.style.opacity = '0'; };
+
+      if (chart.type === 'bar') {
+        g.selectAll('.bar')
+          .data(data)
+          .enter()
+          .append('rect')
+          .attr('x', (d) => x(d.key))
+          .attr('width', x.bandwidth())
+          .attr('y', innerH)
+          .attr('height', 0)
+          .attr('rx', 6)
+          .attr('fill', primaryColor)
+          .style('cursor', 'pointer')
+          .on('mousemove', showTip)
+          .on('mouseleave', hideTip)
+          .on('click', (_, d) => {
+            if (schema.categoryCols.includes(dimCol)) {
+              state.filters.columns[dimCol] = d.key;
+              state.pagination.page = 1;
+              buildFilterControls();
+              applyFiltersAndRender();
+            }
+          })
+          .transition()
+          .duration(450)
+          .attr('y', (d) => y(d.value))
+          .attr('height', (d) => Math.max(0, innerH - y(d.value)));
+      } else {
+        const defs = svg.append('defs');
+        const grad = defs.append('linearGradient')
+          .attr('id', 'area-grad')
+          .attr('x1', '0%').attr('y1', '0%')
+          .attr('x2', '0%').attr('y2', '100%');
+        grad.append('stop').attr('offset', '0%').attr('stop-color', primaryColor).attr('stop-opacity', 0.28);
+        grad.append('stop').attr('offset', '100%').attr('stop-color', primaryColor).attr('stop-opacity', 0.0);
+
+        const area = d3.area()
+          .x((d) => x(d.key) + x.bandwidth() / 2)
+          .y0(innerH)
+          .y1((d) => y(d.value))
+          .curve(d3.curveMonotoneX);
+
+        const line = d3.line()
+          .x((d) => x(d.key) + x.bandwidth() / 2)
+          .y((d) => y(d.value))
+          .curve(d3.curveMonotoneX);
+
+        g.append('path')
+          .datum(data)
+          .attr('fill', 'url(#area-grad)')
+          .attr('d', area);
+
+        g.append('path')
+          .datum(data)
+          .attr('fill', 'none')
+          .attr('stroke', primaryColor)
+          .attr('stroke-width', 2.5)
+          .attr('d', line);
+
+        g.selectAll('.dot')
+          .data(data)
+          .enter()
+          .append('circle')
+          .attr('cx', (d) => x(d.key) + x.bandwidth() / 2)
+          .attr('cy', (d) => y(d.value))
+          .attr('r', 4.5)
+          .attr('fill', isDark ? '#0f172a' : '#ffffff')
+          .attr('stroke', primaryColor)
+          .attr('stroke-width', 2.5)
+          .style('cursor', 'pointer')
+          .on('mousemove', showTip)
+          .on('mouseleave', hideTip);
+      }
+    }
+
+    function renderDonutChart() {
+      const container = els.donutChartContainer;
+      const legendEl = els.donutLegend;
+      container.innerHTML = '';
+      legendEl.innerHTML = '';
+
+      const { filteredRows, chart } = state;
+      const col = chart.donutCol;
+
+      if (!col || filteredRows.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400">데이터 없음</div>`;
+        return;
+      }
+
+      const counts = d3.rollup(filteredRows, (v) => v.length, (d) => d[col] || '미지정');
+      let entries = Array.from(counts.entries()).map(([key, value]) => ({ key, value })).sort((a, b) => b.value - a.value);
+
+      if (entries.length > 6) {
+        const top5 = entries.slice(0, 5);
+        const otherSum = d3.sum(entries.slice(5), (d) => d.value);
+        entries = [...top5, { key: '기타', value: otherSum }];
+      }
+
+      const total = d3.sum(entries, (d) => d.value) || 1;
+      const palette = ['#6366f1', '#10b981', '#0ea5e9', '#f59e0b', '#ec4899', '#8b5cf6'];
+      const color = d3.scaleOrdinal().domain(entries.map((d) => d.key)).range(palette);
+
+      const size = 190;
+      const radius = size / 2;
+      const innerRadius = radius * 0.62;
+
+      const svg = d3.select(container)
+        .append('svg')
+        .attr('width', size)
+        .attr('height', size)
+        .attr('viewBox', `0 0 ${size} ${size}`);
+
+      const g = svg.append('g').attr('transform', `translate(${radius},${radius})`);
+      const pie = d3.pie().value((d) => d.value).sort(null);
+      const arc = d3.arc().innerRadius(innerRadius).outerRadius(radius - 4).cornerRadius(4);
+
+      const isDark = document.documentElement.classList.contains('dark');
+
+      g.selectAll('path')
+        .data(pie(entries))
+        .enter()
+        .append('path')
+        .attr('d', arc)
+        .attr('fill', (d) => color(d.data.key))
+        .attr('stroke', isDark ? '#0f172a' : '#ffffff')
+        .attr('stroke-width', 2)
+        .style('cursor', 'pointer')
+        .on('mousemove', (event, d) => {
+          const pct = Math.round((d.data.value / total) * 100);
+          els.tooltip.innerHTML = `
+            <div class="font-semibold text-indigo-300">${escapeHTML(d.data.key)}</div>
+            <div class="tabular-nums">${d.data.value.toLocaleString('ko-KR')}건 (${pct}%)</div>
+          `;
+          els.tooltip.style.opacity = '1';
+          els.tooltip.style.left = `${Math.min(window.innerWidth - 170, event.clientX + 12)}px`;
+          els.tooltip.style.top = `${Math.max(10, event.clientY - 36)}px`;
+        })
+        .on('mouseleave', () => { els.tooltip.style.opacity = '0'; });
+
+      g.append('text')
+        .attr('text-anchor', 'middle')
+        .attr('dy', '-0.1em')
+        .attr('fill', isDark ? '#f8fafc' : '#0f172a')
+        .attr('font-size', '18px')
+        .attr('font-weight', '700')
+        .text(total.toLocaleString('ko-KR'));
+
+      g.append('text')
+        .attr('text-anchor', 'middle')
+        .attr('dy', '1.25em')
+        .attr('fill', '#94a3b8')
+        .attr('font-size', '10px')
+        .text('총 레코드');
+
+      legendEl.innerHTML = entries.map((d) => {
+        const pct = Math.round((d.value / total) * 100);
+        return `
+          <div class="flex items-center justify-between text-xs py-0.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${color(d.key)}"></span>
+              <span class="text-slate-700 dark:text-slate-300 truncate">${escapeHTML(d.key)}</span>
+            </div>
+            <span class="text-slate-500 dark:text-slate-400 font-medium tabular-nums shrink-0 ml-2">${d.value.toLocaleString('ko-KR')} (${pct}%)</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadgeClass(val) {
+      const v = String(val).toLowerCase();
+      if (/완료|정상|승인|성공|가동|운전|active|done|ok|pass|yes|true/i.test(v)) {
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800';
+      }
+      if (/진행|대기|점검|예정|검토|pending|progress|wait|hold/i.test(v)) {
+        return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800';
+      }
+      if (/오류|실패|지연|중단|정지|위험|경고|취소|fail|error|cancel|stop|critical/i.test(v)) {
+        return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800';
+      }
+      return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+    }
+
+    function renderTable() {
+      const { headers, filteredRows, sort, pagination, schema, updatedRowIndices } = state;
+      const total = filteredRows.length;
+      els.filteredCountBadge.textContent = `${total.toLocaleString('ko-KR')}건`;
+
+      els.tableHeadRow.innerHTML = headers.map((col) => {
+        const isSorted = sort.col === col;
+        const arrow = isSorted ? (sort.dir === 'asc' ? '▲' : '▼') : '⇅';
+        const isNumeric = schema.numericCols.includes(col);
+        return `
+          <th data-sort-col="${escapeHTML(col)}" class="sortable-th py-3 px-4 cursor-pointer select-none hover:bg-slate-100 dark:hover:bg-slate-800 transition whitespace-nowrap ${isNumeric ? 'text-right' : 'text-left'}">
+            <div class="inline-flex items-center gap-1.5 ${isNumeric ? 'justify-end' : 'justify-start'}">
+              <span>${escapeHTML(col)}</span>
+              <span class="text-[10px] ${isSorted ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}">${arrow}</span>
+            </div>
+          </th>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.sortable-th').forEach((th) => {
+        th.addEventListener('click', () => {
+          const col = th.getAttribute('data-sort-col');
+          if (state.sort.col === col) {
+            state.sort.dir = state.sort.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sort.col = col;
+            state.sort.dir = 'asc';
+          }
+          applyFiltersAndRender();
+        });
+      });
+
+      const totalPages = Math.max(1, Math.ceil(total / pagination.pageSize));
+      if (pagination.page > totalPages) pagination.page = totalPages;
+
+      const startIdx = (pagination.page - 1) * pagination.pageSize;
+      const endIdx = Math.min(startIdx + pagination.pageSize, total);
+      const pageRows = filteredRows.slice(startIdx, endIdx);
+
+      if (pageRows.length === 0) {
+        els.tableBody.innerHTML = '';
+        els.emptyTableState.classList.remove('hidden');
+        els.paginationInfo.textContent = '전체 0건 중 0-0 표시';
+        els.pageIndicator.textContent = '1 / 1';
+        els.prevPageBtn.disabled = true;
+        els.nextPageBtn.disabled = true;
+        return;
+      }
+
+      els.emptyTableState.classList.add('hidden');
+
+      els.tableBody.innerHTML = pageRows.map((row) => {
+        const isRecentlyUpdated = updatedRowIndices.has(row.__index);
+        return `
+          <tr data-row-idx="${row.__index}" class="data-row hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition cursor-pointer ${isRecentlyUpdated ? 'row-updated' : ''}">
+            ${headers.map((col) => {
+              const rawVal = row[col] ?? '';
+              const isNumeric = schema.numericCols.includes(col);
+              const isCat = col === schema.primaryCategoryCol;
+
+              if (isCat && rawVal !== '') {
+                const badgeCls = getStatusBadgeClass(rawVal);
+                return `<td class="py-3 px-4 whitespace-nowrap"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeCls}">${escapeHTML(rawVal)}</span></td>`;
+              }
+              if (isNumeric) {
+                const num = parseNumeric(rawVal);
+                const formatted = Number.isNaN(num) ? rawVal : formatNumber(num);
+                return `<td class="py-3 px-4 whitespace-nowrap text-right font-medium tabular-nums text-slate-800 dark:text-slate-200">${escapeHTML(formatted)}</td>`;
+              }
+              return `<td class="py-3 px-4 max-w-xs truncate text-slate-700 dark:text-slate-300" title="${escapeHTML(rawVal)}">${escapeHTML(rawVal || '-')}</td>`;
+            }).join('')}
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.data-row').forEach((tr) => {
+        tr.addEventListener('click', () => {
+          const origIdx = Number(tr.getAttribute('data-row-idx'));
+          const record = state.rows.find((r) => r.__index === origIdx);
+          if (record) openRowDetailModal(record);
+        });
+      });
+
+      els.paginationInfo.textContent = `전체 ${total.toLocaleString('ko-KR')}건 중 ${(startIdx + 1).toLocaleString('ko-KR')}-${endIdx.toLocaleString('ko-KR')} 표시`;
+      els.pageIndicator.textContent = `${pagination.page} / ${totalPages}`;
+      els.prevPageBtn.disabled = pagination.page <= 1;
+      els.nextPageBtn.disabled = pagination.page >= totalPages;
+    }
+
+    function openRowDetailModal(record) {
+      els.modalBodyContent.innerHTML = state.headers.map((col) => `
+        <div class="flex flex-col sm:flex-row sm:justify-between gap-1 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHTML(col)}</span>
+          <span class="text-sm font-medium text-slate-900 dark:text-slate-100 break-words sm:text-right">${escapeHTML(record[col] || '-')}</span>
+        </div>
+      `).join('');
+      els.rowDetailModal.classList.remove('hidden');
+      els.rowDetailModal.classList.add('flex');
+    }
+
+    function closeRowDetailModal() {
+      els.rowDetailModal.classList.add('hidden');
+      els.rowDetailModal.classList.remove('flex');
+    }
+
+    function exportFilteredCSV() {
+      const { headers, filteredRows } = state;
+      if (!filteredRows.length) {
+        showToast('내보낼 데이터가 없습니다.', 'warning');
+        return;
+      }
+      const csvLines = [
+        headers.map((h) => `"${String(h).replace(/"/g, '""')}"`).join(','),
+        ...filteredRows.map((row) =>
+          headers.map((h) => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(',')
+        )
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dashboard_export_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('현재 필터링된 데이터가 CSV로 다운로드되었습니다.', 'success');
+    }
+
+    function startCountdownTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (!state.autoRefresh) return;
+        state.secondsLeft -= 1;
+        if (state.secondsLeft <= 0) {
+          state.secondsLeft = REFRESH_INTERVAL_SEC;
+          fetchLiveCSV(false);
+        }
+        updateTimerUI();
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      if (!els.countdownSeconds) return;
+      els.countdownSeconds.textContent = state.secondsLeft;
+      const ratio = state.secondsLeft / REFRESH_INTERVAL_SEC;
+      const offset = RING_CIRCUMFERENCE * (1 - ratio);
+      els.countdownRing.style.strokeDashoffset = offset.toFixed(2);
+      els.topProgressBar.style.width = `${(ratio * 100).toFixed(1)}%`;
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      safeStorage.set('dashboard-theme', isDark ? 'dark' : 'light');
+      if (state.rows.length > 0) {
+        renderMainChart();
+        renderDonutChart();
+      }
+    }
+
+    function initTheme() {
+      const saved = safeStorage.get('dashboard-theme');
+      if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function bindEvents() {
+      $('theme-toggle-desktop')?.addEventListener('click', toggleTheme);
+      $('theme-toggle-mobile')?.addEventListener('click', toggleTheme);
+
+      els.toggleAutoRefreshBtn?.addEventListener('click', () => {
+        state.autoRefresh = !state.autoRefresh;
+        els.iconPause.classList.toggle('hidden', !state.autoRefresh);
+        els.iconPlay.classList.toggle('hidden', state.autoRefresh);
+        els.liveStatusText.textContent = state.autoRefresh ? 'LIVE' : 'PAUSED';
+        showToast(state.autoRefresh ? '30초 자동 갱신이 재개되었습니다.' : '자동 갱신이 일시정지되었습니다.');
+      });
+
+      els.manualRefreshBtn?.addEventListener('click', () => {
+        state.secondsLeft = REFRESH_INTERVAL_SEC;
+        updateTimerUI();
+        fetchLiveCSV(true);
+      });
+
+      els.retryFetchBtn?.addEventListener('click', () => {
+        state.secondsLeft = REFRESH_INTERVAL_SEC;
+        updateTimerUI();
+        fetchLiveCSV(true);
+      });
+
+      els.exportCsvBtn?.addEventListener('click', exportFilteredCSV);
+
+      els.searchInput?.addEventListener('input', (e) => {
+        state.filters.search = e.target.value;
+        state.pagination.page = 1;
+        applyFiltersAndRender();
+      });
+
+      els.clearSearchBtn?.addEventListener('click', () => {
+        els.searchInput.value = '';
+        state.filters.search = '';
+        state.pagination.page = 1;
+        applyFiltersAndRender();
+      });
+
+      els.resetFiltersBtn?.addEventListener('click', () => {
+        els.searchInput.value = '';
+        state.filters.search = '';
+        state.filters.columns = {};
+        state.pagination.page = 1;
+        buildFilterControls();
+        applyFiltersAndRender();
+      });
+
+      els.chartDimensionSelect?.addEventListener('change', (e) => {
+        state.chart.dimensionCol = e.target.value;
+        renderMainChart();
+      });
+
+      els.chartMetricSelect?.addEventListener('change', (e) => {
+        state._userChangedMetric = true;
+        state.chart.metricCol = e.target.value;
+        renderMainChart();
+      });
+
+      els.chartTypeBar?.addEventListener('click', () => {
+        state.chart.type = 'bar';
+        els.chartTypeBar.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs transition cursor-pointer';
+        els.chartTypeLine.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        renderMainChart();
+      });
+
+      els.chartTypeLine?.addEventListener('click', () => {
+        state.chart.type = 'line';
+        els.chartTypeLine.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-xs transition cursor-pointer';
+        els.chartTypeBar.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+        renderMainChart();
+      });
+
+      els.donutDimensionSelect?.addEventListener('change', (e) => {
+        state.chart.donutCol = e.target.value;
+        renderDonutChart();
+      });
+
+      els.pageSizeSelect?.addEventListener('change', (e) => {
+        state.pagination.pageSize = Number(e.target.value);
+        state.pagination.page = 1;
+        renderTable();
+      });
+
+      els.prevPageBtn?.addEventListener('click', () => {
+        if (state.pagination.page > 1) {
+          state.pagination.page -= 1;
+          renderTable();
+        }
+      });
+
+      els.nextPageBtn?.addEventListener('click', () => {
+        const totalPages = Math.ceil(state.filteredRows.length / state.pagination.pageSize);
+        if (state.pagination.page < totalPages) {
+          state.pagination.page += 1;
+          renderTable();
+        }
+      });
+
+      els.closeModalBtn?.addEventListener('click', closeRowDetailModal);
+      els.modalConfirmBtn?.addEventListener('click', closeRowDetailModal);
+      els.rowDetailModal?.addEventListener('click', (e) => {
+        if (e.target === els.rowDetailModal) closeRowDetailModal();
+      });
+
+      // Data Source Settings Modal
       const openSourceModal = () => {
         els.sheetUrlInput.value = safeStorage.get(STORAGE_KEY_URL) || state.sourceUrl;
         els.convertedUrlPreview.textContent = `실제 연동 주소: ${normalizeGoogleSheetUrl(els.sheetUrlInput.value)}`;
@@ -463,19 +1575,19 @@
         els.sourceSettingsModal.classList.remove('flex');
       };
 
-      els.openSourceModalBtn.addEventListener('click', openSourceModal);
-      els.closeSourceModalBtn.addEventListener('click', closeSourceModal);
-      els.cancelSourceBtn.addEventListener('click', closeSourceModal);
-      els.sourceSettingsModal.addEventListener('click', (e) => {
+      els.openSourceModalBtn?.addEventListener('click', openSourceModal);
+      els.closeSourceModalBtn?.addEventListener('click', closeSourceModal);
+      els.cancelSourceBtn?.addEventListener('click', closeSourceModal);
+      els.sourceSettingsModal?.addEventListener('click', (e) => {
         if (e.target === els.sourceSettingsModal) closeSourceModal();
       });
 
-      els.sheetUrlInput.addEventListener('input', (e) => {
+      els.sheetUrlInput?.addEventListener('input', (e) => {
         const normalized = normalizeGoogleSheetUrl(e.target.value);
         els.convertedUrlPreview.textContent = `실제 연동 주소: ${normalized}`;
       });
 
-      els.saveSourceBtn.addEventListener('click', () => {
+      els.saveSourceBtn?.addEventListener('click', () => {
         const raw = els.sheetUrlInput.value.trim();
         if (!raw) return;
         safeStorage.set(STORAGE_KEY_URL, raw);
@@ -487,7 +1599,7 @@
         fetchLiveCSV(true);
       });
 
-      els.resetDefaultSourceBtn.addEventListener('click', () => {
+      els.resetDefaultSourceBtn?.addEventListener('click', () => {
         safeStorage.remove(STORAGE_KEY_URL);
         state.sourceUrl = DEFAULT_CSV_URL;
         els.sheetUrlInput.value = DEFAULT_CSV_URL;
@@ -497,6 +1609,35 @@
         fetchLiveCSV(true);
       });
 
-      // Responsive Chart Redraw on Window Resize
       let resizeTimer;
-// ... existing code ... -->
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.rows.length > 0) {
+            renderMainChart();
+            renderDonutChart();
+          }
+        }, 200);
+      });
+    }
+
+    // Bootstrap Application
+    (function init() {
+      try {
+        initTheme();
+        bindEvents();
+        updateTimerUI();
+        startCountdownTimer();
+        fetchLiveCSV(false);
+      } catch (err) {
+        console.error('Dashboard Init Error:', err);
+        if (els.errorBanner) {
+          els.errorTitle.textContent = '초기화 오류';
+          els.errorMessage.textContent = err.message;
+          els.errorBanner.classList.remove('hidden');
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
